@@ -63,3 +63,13 @@
 {"query": "how to structure the folders of a Node.js project", "shelf": "typescript"}
 {"query": "how to secure a Node.js API against common attacks", "shelf": "typescript"}
 {"query": "CSS architecture for a design system pattern library", "shelf": "typescript"}
+{"query": "using an LLM as a judge to evaluate open-ended outputs", "shelf": "ai"}
+{"query": "evaluation criteria and scoring rubrics for an AI application", "shelf": "ai"}
+{"query": "evaluating retrieval quality in a RAG system", "shelf": "ai"}
+{"query": "collecting user feedback to improve an AI product", "shelf": "ai"}
+{"query": "reducing inference cost and latency of an LLM application", "shelf": "ai"}
+{"query": "guardrails against prompt injection and harmful outputs", "shelf": "ai"}
+{"query": "when to finetune a model instead of prompting it", "shelf": "ai"}
+{"query": "public benchmarks and model selection", "shelf": "ai"}
+{"query": "the BizML practice for deploying machine learning", "shelf": "ai"}
+{"query": "lift and profit curves to choose a decision threshold", "shelf": "ai"}

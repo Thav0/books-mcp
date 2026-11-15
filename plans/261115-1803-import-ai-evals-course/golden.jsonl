@@ -1,0 +1,34 @@
+{"question": "which gap stops me from understanding my data and how my pipeline behaves on it", "book": "ai-evals-course-reader", "heading": "three gulfs"}
+{"question": "when reading a long trace to label problems, which failure do i write down first", "book": "ai-evals-course-reader", "heading": "open coding"}
+{"question": "why is raw percent agreement between two labelers misleading and which chance corrected score replaces it", "book": "ai-evals-course-lectures", "heading": "percent agreement and why"}
+{"question": "how do i correct the raw pass rate of a judge using its tpr and tnr", "book": "ai-evals-course-lectures", "heading": "correcting judge bias"}
+{"question": "should i grade every turn of a chat or only whether the whole session succeeded", "book": "ai-evals-course-reader", "heading": "evaluating at different levels"}
+{"question": "why care more about recall than precision in the first retrieval step of rag", "book": "ai-evals-course-lectures", "heading": "recall at k and precision at k"}
+{"question": "how do i find which step of an agent causes most failed runs across traces", "book": "ai-evals-course-reader", "heading": "debugging multi-step pipelines"}
+{"question": "which steps make up the loop that connects error analysis ci and online monitoring", "book": "ai-evals-course-reader", "heading": "improvement flywheel"}
+{"question": "how do i pick which production traces humans review when i cannot read them all", "book": "ai-evals-course-reader", "heading": "firehose"}
+{"question": "what do we call the trusted expensive model and the cheap one in a cascade", "book": "ai-evals-course-reader", "heading": "model cascades"}
+{"question": "which three kinds of gaps does a developer bridge when building an llm product", "book": "ai-evals-course-lectures", "heading": "three gulfs model"}
+{"question": "how do i generate diverse synthetic queries by varying dimensions like persona and intent", "book": "ai-evals-course-lectures", "heading": "sample among dimensions"}
+{"question": "what cohen's kappa value counts as good agreement between two annotators", "book": "ai-evals-course-lectures", "heading": "cohen's kappa"}
+{"question": "why do the instructors prefer binary judge verdicts over likert scale ratings", "book": "ai-evals-course-sessions", "heading": "binary rubrics"}
+{"question": "what percentage of labeled traces goes to the train dev and test sets for a judge", "book": "ai-evals-course-lectures", "heading": "split labeled data"}
+{"question": "why is the raw pass rate from a judge not the true success rate", "book": "ai-evals-course-lectures", "heading": "judge is never perfect"}
+{"question": "how do you build a retrieval test set by pulling a fact from a random chunk", "book": "ai-evals-course-lectures", "heading": "source chunk ids"}
+{"question": "which kinds of failures should unit tests catch versus online monitoring of production traces", "book": "ai-evals-course-reader", "heading": "cd & online monitoring"}
+{"question": "why do reviewers keep changing their grading criteria while they label llm outputs", "book": "ai-evals-course-lectures", "heading": "criteria drift"}
+{"question": "where should static instructions go in a prompt to save money with caching", "book": "ai-evals-course-lectures", "heading": "kv caching"}
+{"question": "how do i group my open codes into failure modes and can an llm help", "book": "ai-evals-course-lectures", "heading": "draft the failure mode taxonomy"}
+{"question": "how should i divide human labels between the judge prompt examples dev and test sets", "book": "ai-evals-course-slides", "heading": "split your labeled data"}
+{"question": "which retrieval metric rewards finding the first relevant chunk quickly when one fact is enough", "book": "ai-evals-course-slides", "heading": "mean reciprocal rank"}
+{"question": "how do i pick the confidence cutoff so a cascade keeps most of the oracle accuracy", "book": "ai-evals-course-slides", "heading": "tuning the threshold"}
+{"question": "how did a confusion matrix reveal a hidden mistake in the evaluation code", "book": "ai-evals-course-sessions", "heading": "eval code bug and the confusion matrix"}
+{"question": "how can documents missing from the corpus make a rag system fail without any error", "book": "ai-evals-course-sessions", "heading": "corpus coverage"}
+{"question": "why did chatgpt become overly polite after being retrained on thumbs up feedback", "book": "ai-evals-course-sessions", "heading": "chatgpt sycophancy and reward models"}
+{"question": "how can reviewed production cases become a test set an engineer improves against", "book": "ai-evals-course-sessions", "heading": "failure mode datasets"}
+{"question": "when did a pm building an interview coach use an llm judge instead of a code check", "book": "ai-evals-course-sessions", "heading": "llm judge versus code assertion"}
+{"question": "why does correcting a language model in chat make it repeat the same mistakes", "book": "ai-evals-course-sessions", "heading": "editing ai replies"}
+{"question": "at what point does fine tuning stop being worth the added cost and complexity", "book": "ai-evals-course-sessions", "heading": "fine tuning stop being worth the extra cost"}
+{"question": "should i include lots of metadata on each chunk at first and remove some later", "book": "ai-evals-course-sessions", "heading": "chunk metadata start broad and be trimmed later"}
+{"question": "should prompts live in git or text files and be loaded from code", "book": "ai-evals-course-sessions", "heading": "store and manage your prompts"}
+{"question": "how can i keep source citations accurate when i summarize summaries", "book": "ai-evals-course-sessions", "heading": "accurate citations through summaries of summaries"}

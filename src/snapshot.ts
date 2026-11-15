@@ -9,7 +9,7 @@ import { SHELVES, shelfOf, type Shelf } from "./shelves.ts";
 // saves are left out. Ids and scores only, never book text.
 //   node src/snapshot.ts save before
 //   node src/snapshot.ts diff before after
-const GUARDED: readonly Shelf[] = ["product", "system-design", "typescript"];
+const GUARDED: readonly Shelf[] = ["product", "system-design", "typescript", "ai"];
 const ROOT = resolve(import.meta.dirname, "..");
 const DIR = resolve(ROOT, "data/snapshots");
 const TOP = 10;
