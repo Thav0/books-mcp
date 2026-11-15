@@ -30,7 +30,16 @@ export const SHELVES = {
     "owasp-cheat-sheets",
     "fem-frontend-system-design",
   ],
-  ai: ["the-ai-playbook", "ai-engineering"],
+  // The AI Evals course (2026-11-15) is four sources, so a passage says whether it comes from the written
+  // reader, a spoken lecture, a slide, or a guest talk, office hours or tool workshop.
+  ai: [
+    "the-ai-playbook",
+    "ai-engineering",
+    "ai-evals-course-reader",
+    "ai-evals-course-lectures",
+    "ai-evals-course-slides",
+    "ai-evals-course-sessions",
+  ],
   "inventory-pricing": ["inventory-optimization", "pricing-and-revenue-optimization"],
 } as const;
 
@@ -57,6 +66,14 @@ export const BOOKS: Record<Slug, string> = {
     "Frontend Architecture for Design Systems, Micah Godbolt (a third-party chapter summary with quizzes, not the full book)",
   "the-ai-playbook": "The AI Playbook: Mastering the Rare Art of Machine Learning Deployment, Eric Siegel (2024)",
   "ai-engineering": "AI Engineering: Building Applications with Foundation Models, Chip Huyen (2025)",
+  "ai-evals-course-reader":
+    "AI Evals For Engineers & PMs, Hamel Husain and Shreya Shankar, Maven course (July-August 2025): the course reader, Application-Centric AI Evals for Engineers and Technical PMs (163 pages, 11 chapters), copyrighted, local use only",
+  "ai-evals-course-lectures":
+    "AI Evals For Engineers & PMs, Hamel Husain and Shreya Shankar, Maven course (July-August 2025): the 8 lectures as Whisper transcripts (lesson 3 partial), copyrighted, local use only",
+  "ai-evals-course-slides":
+    "AI Evals For Engineers & PMs, Hamel Husain and Shreya Shankar, Maven course (July-August 2025): slides with speaker notes of 7 lectures (the lesson 7 deck is missing), copyrighted, local use only",
+  "ai-evals-course-sessions":
+    "AI Evals For Engineers & PMs, Hamel Husain and Shreya Shankar, Maven course (July-August 2025): 12 guest talks, 7 office hours and 10 tool workshop recordings (Braintrust, Phoenix, LangSmith) as Whisper transcripts, copyrighted, local use only",
   "inventory-optimization": "Inventory Optimization: Models and Simulations, Nicolas Vandeput (2020)",
   "pricing-and-revenue-optimization": "Pricing and Revenue Optimization, 2nd edition, Robert L. Phillips (2021)",
   "advanced-react": "Advanced React: Deep Dives, Investigations, Performance Patterns and Techniques, Nadia Makarevich (2023)",
