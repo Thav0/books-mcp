@@ -22,6 +22,13 @@ export const SHELVES = {
     "building-micro-frontends",
     "frontend-system-design-essentials",
     "frontend-system-design-essentials-videos",
+    // Official free web pages (fetched 2026-11-14) and the public slides of one Frontend Masters course.
+    "web-dev",
+    "mdn-web-docs",
+    "chrome-for-developers",
+    "react-dev",
+    "owasp-cheat-sheets",
+    "fem-frontend-system-design",
   ],
   ai: ["the-ai-playbook", "ai-engineering"],
   "inventory-pricing": ["inventory-optimization", "pricing-and-revenue-optimization"],
@@ -61,6 +68,17 @@ export const BOOKS: Record<Slug, string> = {
   "frontend-system-design-essentials": "Frontend System Design Essentials, Juntao Qiu, the course book (22 chapters and 2 case studies)",
   "frontend-system-design-essentials-videos":
     "Frontend System Design Essentials, Juntao Qiu, the course videos (transcripts of 47 lessons)",
+  "web-dev": "web.dev, Google: Core Web Vitals, rendering performance, long tasks, web workers, fonts and images (14 official web pages, CC BY 4.0, fetched 2026-11-14)",
+  "mdn-web-docs":
+    "MDN Web Docs, Mozilla: Web Workers, the JavaScript execution model and event loop, IndexedDB, storage quotas, the critical rendering path, Intersection Observer, scroll anchoring (8 web pages, CC BY-SA 2.5, fetched 2026-11-14)",
+  "chrome-for-developers":
+    "Chrome for Developers, Google: the DevTools Performance panel reference, Long Animation Frames, memory problems, how a browser renders a page, prerendering (5 web pages, CC BY 4.0, fetched 2026-11-14)",
+  "react-dev":
+    "react.dev, the official React docs: React Compiler, useTransition, useDeferredValue, React Performance Tracks and the React 19.3 release post (5 web pages, CC BY 4.0, fetched 2026-11-14)",
+  "owasp-cheat-sheets":
+    "OWASP Cheat Sheet Series: Cross Site Scripting Prevention, Cross-Site Request Forgery Prevention, Content Security Policy (3 web pages, CC BY-SA 4.0, fetched 2026-11-14)",
+  "fem-frontend-system-design":
+    "Frontend System Design Fundamentals, Evgenii Ray, Frontend Masters course slides (2024), slides and not a book, 8 sections, copyrighted, local use only",
 };
 
 export function shelfOf(book: string): Shelf | undefined {
