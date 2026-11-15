@@ -131,6 +131,24 @@
 {"question": "how to implement a skeleton loading pattern in a board view", "book": "frontend-system-design-essentials-videos", "heading": "skeleton"}
 {"question": "how to prefetch data when the user shows intention, like hovering a card", "book": "frontend-system-design-essentials-videos", "heading": "prefetching data when user shows intention"}
 {"question": "what is cross-site scripting (XSS) and how does it reach a frontend app", "book": "frontend-system-design-essentials-videos", "heading": "xss"}
-{"question": "how to apply a content security policy (CSP) effectively", "book": "frontend-system-design-essentials-videos", "heading": "csp"}
+{"question": "how to apply a content security policy (CSP) effectively", "book": "owasp-cheat-sheets", "heading": "content security policy"}
 {"question": "what are the six pillars of frontend system design", "book": "frontend-system-design-essentials-videos", "heading": "six pillars"}
 {"question": "end-to-end testing a feature with Playwright", "book": "frontend-system-design-essentials-videos", "heading": "playwright"}
+{"question": "how do I virtualize a long list with react-window to keep the DOM small", "book": "web-dev", "heading": "virtualize"}
+{"question": "what is layout thrashing and how do I avoid forced synchronous layouts", "book": "web-dev", "heading": "layout thrashing"}
+{"question": "how can content-visibility skip rendering work for off-screen content", "book": "web-dev", "heading": "content-visibility"}
+{"question": "what does run-to-completion mean in the JavaScript event loop and job queue", "book": "mdn-web-docs", "heading": "run-to-completion"}
+{"question": "how much browser storage does an origin get and when is its data evicted", "book": "mdn-web-docs", "heading": "eviction"}
+{"question": "how do transferable objects move data to a web worker without copying it", "book": "mdn-web-docs", "heading": "transferable objects"}
+{"question": "how do I find memory leaks and detached DOM trees with Chrome DevTools", "book": "chrome-for-developers", "heading": "memory problems"}
+{"question": "what is the Long Animation Frames API and how does it differ from long tasks", "book": "chrome-for-developers", "heading": "long animation frames"}
+{"question": "how does the browser composite layers into the final frame after layout and paint", "book": "chrome-for-developers", "heading": "compositing"}
+{"question": "what does React Compiler do and do I still need useMemo and useCallback", "book": "react-dev", "heading": "react compiler"}
+{"question": "when should I use useDeferredValue instead of useTransition", "book": "react-dev", "heading": "usedeferredvalue"}
+{"question": "how do I read the React Performance tracks in the Chrome profiler", "book": "react-dev", "heading": "performance tracks"}
+{"question": "how do I prevent cross-site scripting with output encoding for HTML attribute and JavaScript contexts", "book": "owasp-cheat-sheets", "heading": "cross site scripting"}
+{"question": "how do the synchronizer token and double submit cookie patterns stop CSRF", "book": "owasp-cheat-sheets", "heading": "cross-site request forgery"}
+{"question": "how do I build a strict content security policy with nonces and hashes", "book": "owasp-cheat-sheets", "heading": "content security policy"}
+{"question": "what is a browser formatting context and how does it lay out block and inline boxes", "book": "fem-frontend-system-design", "heading": "formatting context"}
+{"question": "how do I structure application state with normal forms and indexes so access and search stay cheap", "book": "fem-frontend-system-design", "heading": "application state"}
+{"question": "how does list virtualisation render only a window of elements", "book": "fem-frontend-system-design", "heading": "virtualisation"}
