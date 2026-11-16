@@ -186,3 +186,19 @@
 {"question": "should i include lots of metadata on each chunk at first and remove some later", "book": "ai-evals-course-sessions", "heading": "chunk metadata start broad and be trimmed later"}
 {"question": "should prompts live in git or text files and be loaded from code", "book": "ai-evals-course-sessions", "heading": "store and manage your prompts"}
 {"question": "how can i keep source citations accurate when i summarize summaries", "book": "ai-evals-course-sessions", "heading": "accurate citations through summaries of summaries"}
+{"question": "what is the minimum detectable effect and how does it change the experiment running time", "book": "posthog-docs", "heading": "minimum detectable effect"}
+{"question": "what does the conversion window limit do in a funnel insight", "book": "posthog-docs", "heading": "conversion window limit"}
+{"question": "what is the difference between retention and stickiness insights", "book": "posthog-docs", "heading": "retention vs. stickiness"}
+{"question": "what is the difference between a static cohort and a dynamic cohort", "book": "posthog-docs", "heading": "static and dynamic cohorts"}
+{"question": "how are duplicate events with the same uuid handled in posthog", "book": "posthog-docs", "heading": "event deduplication"}
+{"question": "how does the delta method estimate the variance of a ratio metric in an experiment", "book": "posthog-docs", "heading": "delta method for ratio metrics"}
+{"question": "how do i use cohorts to organize the phases of a feature flag rollout", "book": "posthog-docs", "heading": "using cohorts for phased rollouts"}
+{"question": "what is the difference between primary and secondary metrics in an experiment", "book": "posthog-docs", "heading": "primary and secondary metrics"}
+{"question": "how do i combine user interview answers with product analytics to build a persona", "book": "posthog-product-engineers", "heading": "combine your data with product analytics"}
+{"question": "what are problem exploration and solution validation user interviews", "book": "posthog-product-engineers", "heading": "the two basic types of user interview"}
+{"question": "how do i write a retention query to test a potential activation metric", "book": "posthog-product-engineers", "heading": "our query for testing potential activation metrics"}
+{"question": "how do i choose guardrail metrics to protect while running an a/b test", "book": "posthog-product-engineers", "heading": "how to choose your guardrail metrics"}
+{"question": "how can i measure product-market fit with the sean ellis survey", "book": "posthog-product-engineers", "heading": "you can measure product-market fit"}
+{"question": "how does a team prioritize product ideas on an effort versus impact grid", "book": "posthog-product-engineers", "heading": "prioritize by effort vs impact"}
+{"question": "why build a cheap prototype before committing to a big product bet", "book": "posthog-product-engineers", "heading": "validate big swings with cheap prototypes"}
+{"question": "why is including unaffected users in an experiment a mistake", "book": "posthog-product-engineers", "heading": "including unaffected users in your experiment"}
