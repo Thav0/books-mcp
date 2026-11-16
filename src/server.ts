@@ -14,6 +14,12 @@ const TOOLS: { name: string; shelf: Shelf; description: string }[] = [
       "Search a local library of product engineering books. Returns the most relevant passages with book, chapter path and, for audio sources, a timestamp. Use it whenever a question touches product discovery, prioritisation, shaping work, outcomes, metrics or product management practice.",
   },
   {
+    name: "search_posthog_knowledge",
+    shelf: "posthog",
+    description:
+      "Search PostHog's docs and product engineering articles. Returns the most relevant passages with page and section path. Use it whenever a question touches how to measure a product (capturing events, identifying users, trends, funnels, retention, paths, lifecycle, stickiness, cohorts, dashboards), experiments and A/B testing (metrics, sample size, running time, Bayesian and frequentist statistics, CUPED, holdouts, guardrail metrics), feature flags and phased rollouts, or product engineering practice as PostHog writes about it (deciding what to build, personas, user interviews, activation, retention, product-market fit, growth, pricing, building AI features, what a product engineer does).",
+  },
+  {
     name: "search_system_design_knowledge",
     shelf: "system-design",
     description:

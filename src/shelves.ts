@@ -3,6 +3,9 @@
 // its short, keyword-dense lesson chunks never enter the other shelves' results.
 export const SHELVES = {
   product: ["shape-up", "inspired", "escaping-the-build-trap", "continuous-discovery-habits", "lean-analytics"],
+  // PostHog's docs and essays (2026-11-15) get a shelf of their own, like Grokking in step 8: on the product
+  // shelf their short chunks and question-like titles took nearly every top 5 from the books.
+  posthog: ["posthog-docs", "posthog-product-engineers"],
   "system-design": [
     "system-design-interview",
     "designing-data-intensive-applications",
@@ -54,6 +57,10 @@ export const BOOKS: Record<Slug, string> = {
   "escaping-the-build-trap": "Escaping the Build Trap, Melissa Perri",
   "continuous-discovery-habits": "Continuous Discovery Habits, Teresa Torres",
   "lean-analytics": "Lean Analytics, Alistair Croll and Benjamin Yoskovitz (audiobook transcript)",
+  "posthog-docs":
+    "PostHog docs: product analytics (events, identify, trends, funnels, retention, paths, lifecycle, stickiness, cohorts, dashboards), experiments (metrics, sample size, Bayesian and frequentist statistics, CUPED, holdouts) and feature flags (rollouts, testing) (54 pages, fetched 2026-11-15 from github.com/PostHog/posthog.com)",
+  "posthog-product-engineers":
+    "PostHog's product engineering articles: 35 Product Engineers essays (metrics, A/B testing, personas, user interviews, activation, retention, growth), 6 pages on what a product engineer is, and 36 Product for Engineers newsletter posts (77 pages, fetched 2026-11-15 from github.com/PostHog/posthog.com)",
   "system-design-interview": "System Design Interview, Alex Xu",
   "designing-data-intensive-applications": "Designing Data-Intensive Applications, Martin Kleppmann",
   "software-architecture-the-hard-parts": "Software Architecture: The Hard Parts, Neal Ford, Mark Richards, Pramod Sadalage, Zhamak Dehghani",
