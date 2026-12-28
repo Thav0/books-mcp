@@ -28,6 +28,10 @@ A local RAG pipeline over text the owner has the right to use (copyrighted books
 
 ```bash
 pnpm typecheck
+pnpm test                             # a small invented library with a fake embedder, never data/
+node src/cli.ts migrate [--dry-run]   # adds the catalog tables to a library made before them, after a backup
+node src/cli.ts backup
+node src/cli.ts restore [name]        # with no name it lists the backups
 node src/ingest/chunk.ts [slug]
 node src/ingest/embed.ts [slug]       # step 3a
 node src/query.ts "question" [shelf or book]   # shelf: product, posthog, system-design, grokking, typescript, ai, inventory-pricing

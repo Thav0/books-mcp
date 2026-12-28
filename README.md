@@ -101,7 +101,11 @@ node src/query.ts "your question" my-book
 
 The first `embed` run downloads the embedding model `nomic-embed-text-v1.5` (a few hundred MB) into the Hugging Face cache. Later runs work offline. Leave out the name to process every source.
 
-Last, put the source on a shelf. Open `src/shelves.ts`, add the slug to a shelf, and give it a title in `BOOKS`. The server sends those titles to every client in its instructions, so a Claude session in any project knows which sources exist before it searches, and `pnpm typecheck` fails while a slug has no title. For a new shelf, add an entry to `TOOLS` in `src/server.ts` as well, with a tool name and a description. The description tells the model when to call the tool, so write what the shelf covers. The shelves in the repo belong to the author's own library and are only an example, so replace them with yours.
+Last, the source needs a shelf. The shelves and the sources are rows in the index, in the tables `shelves` and `sources`, and the server builds its tools and its instructions from them, so a Claude session in any project knows which sources exist before it searches. A shelf has a tool name and a description. The description tells the model when to call the tool, so it says what the shelf covers. `examples/library.example.json` holds the author's own shelves and is only an example.
+
+A library made by an earlier version has no such tables yet. `node src/cli.ts migrate` adds them from that example file, after it has made a checked backup in `data/backups/`, and `node src/cli.ts migrate --dry-run` shows first what it would do. `node src/cli.ts backup` makes a backup at any time. `node src/cli.ts restore` lists the backups, and with the name of one it brings that one back.
+
+The command that adds a new source with its shelf is the next step of the work in progress. Until it lands, `embed` stops for a slug that has no row in `sources`.
 
 ## Use it from Claude Code
 
@@ -132,17 +136,19 @@ The author uses the index from Claude Code. Other tools can use it in three ways
 }
 ```
 
-Each tool takes `query`, an optional `book` (one source of that shelf) and a `limit` from 1 to 10 (default 5). It returns one text block per passage. Each block starts with `Source: book > chapter path`, followed by ` @ hh:mm:ss` for audio, then the passage text.
+Each search tool takes `query`, an optional `book` (the slug of one source of that shelf) and a `limit` from 1 to 10 (default 5). It returns one text block per passage. Each block starts with `Source: book > chapter path`, followed by ` @ hh:mm:ss` for audio, then the passage text inside a `<passage>` tag, so a model can tell the text of a document from the rest of the conversation. A wrong `book` gets an answer that lists the right slugs. The tool `list_library` lists every source with its slug, title, shelf and tool.
+
+The server looks at the index again before each call, so a source or a shelf that was added while a session runs works with no restart. It also notes each call (the tool, the question, the number of passages and the time, never the passage text) in `data/db/app.sqlite`. A file `data/settings.json` with `{"callLog": false}` turns that off, and `{"wrapPassages": false}` gives the blocks without the tag.
 
 **As plain files.** `data/chunks/my-book.jsonl` has one JSON object per line with the fields `id`, `book`, `headings`, `text`, `timestamp` and `tokens`, so any script can read it. The SQLite file `data/db/books.sqlite` holds the same chunks in the table `chunks`, next to the vectors and the full-text index.
 
-**As code.** `src/search.ts` exports `searchHybrid(query, limit, books)` and `searchVector(query, limit, books)`. Import them from your own TypeScript on Node 24.
+**As code.** `src/search.ts` exports `searchHybrid(db, query, limit, books)` and `searchVector(db, query, limit, books)`, and `openDatabase({ readOnly: true })` in `src/db.ts` gives the `db`. Import them from your own TypeScript on Node 24.
 
 ## Check that it works
 
 `eval/questions.jsonl` holds golden questions, one JSON object per line: `{"question": "...", "book": "my-book", "heading": "words from the expected chapter title"}`. The heading is optional. `node src/eval.ts` prints recall@5 for each mode and each shelf, so you can see if a change made search better or worse. The file holds questions and chapter titles only, never book text, so it is safe to commit.
 
-Adding a source can move the results of the shelves you already use, because the full-text scores use statistics from the whole index. To measure it, run `node src/snapshot.ts save before`, add the source, run `node src/snapshot.ts save after`, then run `node src/snapshot.ts diff before after`. The diff lists every query whose top five results changed. The queries come from `eval/guard-queries.jsonl` and from the list `GUARDED` at the top of `src/snapshot.ts`. Both match the author's shelves, so change them to yours.
+Adding a source can move the results of the shelves you already use, because the full-text scores use statistics from the whole index. To measure it, run `node src/snapshot.ts save before`, add the source, run `node src/snapshot.ts save after`, then run `node src/snapshot.ts diff before after`. The diff lists every query whose top five results changed. The queries come from `eval/guard-queries.jsonl` and from the golden questions of every shelf whose `guarded` column is 1 in the table `shelves`. Both match the author's shelves, so change them to yours.
 
 ## Limits
 
@@ -155,15 +161,19 @@ Adding a source can move the results of the shelves you already use, because the
 ## Layout
 
 ```
-src/paths.ts            data/ folder constants
+src/paths.ts            where the library folder is: data/, or the folder that BOOKS_MCP_HOME names
 src/ingest/             one script per stage: srt-to-md, epub-to-md, chunk, embed
+src/db.ts               the index file: schema, write lock, copy and replace
+src/catalog.ts          the shelves and the sources, read from the index
 src/search.ts           vector, full-text and hybrid search, shared by the server and the terminal
-src/shelves.ts          which sources belong to which shelf
-src/server.ts           the MCP server, one tool per shelf
+src/server.ts           the entry of the MCP server, and src/mcp.ts its tools, one per shelf
+src/cli.ts              migrate, backup and restore
 src/query.ts            search from the terminal
 src/eval.ts             recall check against the golden questions
 src/snapshot.ts         save and compare ranked results before and after a change
 eval/                   golden questions and guard queries
+examples/               the author's shelves as a file, used by migrate
+test/                   tests on a small invented library, run with pnpm test
 docs/                   the primer and ideas
 plans/                  the plan with every decision and why, plus research reports
 ```
