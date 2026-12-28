@@ -1,12 +1,13 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { EVAL_DIR } from "./paths.ts";
 import { searchHybrid, searchVector, type Hit } from "./search.ts";
 import { SHELVES, shelfOf } from "./shelves.ts";
 
 type Golden = { question: string; book: string; heading?: string };
 
 const LIMIT = 5;
-const path = resolve(import.meta.dirname, "../eval/questions.jsonl");
+const path = resolve(EVAL_DIR, "questions.jsonl");
 const golden = (await readFile(path, "utf8"))
   .split("\n")
   .filter(Boolean)
