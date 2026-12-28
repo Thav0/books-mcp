@@ -1,47 +1,50 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { booksOf, readCatalog, shelfOf, type Catalog } from "./catalog.ts";
+import { openDatabase } from "./db.ts";
 import { DATA_SNAPSHOTS, EVAL_DIR } from "./paths.ts";
 import { searchFtsIds, searchHybrid, searchVector } from "./search.ts";
-import { SHELVES, shelfOf, type Shelf } from "./shelves.ts";
 
 // Ranking snapshot. Before a change to the library (a new book, a chunker tweak, a model swap) save the
-// ranked ids for a fixed set of queries, save again after, then diff. Only the guarded shelves are
-// searched, and the diff matches queries by shelf and text, so golden questions added between the two
-// saves are left out. Ids and scores only, never book text.
+// ranked ids for a fixed set of queries, save again after, then diff. Only the guarded shelves of the
+// catalog are searched, and the diff matches queries by shelf and text, so golden questions added between
+// the two saves are left out. Ids and scores only, never book text.
 //   node src/snapshot.ts save before
 //   node src/snapshot.ts diff before after
-const GUARDED: readonly Shelf[] = ["product", "system-design", "typescript", "ai"];
 const TOP = 10;
 const FTS_TOP = 20;
 
 type Ranked = { id: string; score: number }[];
-type Item = { query: string; shelf: Shelf; vector: Ranked; hybrid: Ranked; fts: string[] };
+type Item = { query: string; shelf: string; vector: Ranked; hybrid: Ranked; fts: string[] };
 
 async function readJsonl<T>(file: string): Promise<T[]> {
   return (await readFile(resolve(EVAL_DIR, file), "utf8")).split("\n").filter(Boolean).map((line) => JSON.parse(line) as T);
 }
 
-async function loadQueries(): Promise<{ query: string; shelf: Shelf }[]> {
+async function loadQueries(catalog: Catalog): Promise<{ query: string; shelf: string }[]> {
+  const guarded = new Set(catalog.shelves.filter((shelf) => shelf.guarded).map((shelf) => shelf.id));
   const golden = await readJsonl<{ question: string; book: string }>("questions.jsonl");
-  const guard = await readJsonl<{ query: string; shelf: Shelf }>("guard-queries.jsonl");
+  const guard = await readJsonl<{ query: string; shelf: string }>("guard-queries.jsonl");
   const fromGolden = golden.flatMap((g) => {
-    const shelf = shelfOf(g.book);
-    return shelf && GUARDED.includes(shelf) ? [{ query: g.question, shelf }] : [];
+    const shelf = shelfOf(catalog, g.book)?.id;
+    return shelf && guarded.has(shelf) ? [{ query: g.question, shelf }] : [];
   });
-  return [...fromGolden, ...guard.filter((g) => GUARDED.includes(g.shelf))];
+  return [...fromGolden, ...guard.filter((g) => guarded.has(g.shelf))];
 }
 
 async function save(name: string): Promise<void> {
+  const db = openDatabase({ readOnly: true });
+  const catalog = readCatalog(db);
   const items: Item[] = [];
-  for (const { query, shelf } of await loadQueries()) {
-    const books = SHELVES[shelf];
+  for (const { query, shelf } of await loadQueries(catalog)) {
+    const books = booksOf(catalog, shelf);
     const ranked = (hits: { id: string; score: number }[]): Ranked => hits.map((h) => ({ id: h.id, score: h.score }));
     items.push({
       query,
       shelf,
-      vector: ranked(await searchVector(query, TOP, books)),
-      hybrid: ranked(await searchHybrid(query, TOP, books)),
-      fts: searchFtsIds(query, FTS_TOP, books),
+      vector: ranked(await searchVector(db, query, TOP, books)),
+      hybrid: ranked(await searchHybrid(db, query, TOP, books)),
+      fts: searchFtsIds(db, query, FTS_TOP, books),
     });
   }
   await mkdir(DATA_SNAPSHOTS, { recursive: true });

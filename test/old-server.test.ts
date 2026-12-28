@@ -1,6 +1,6 @@
-// The frozen copy under test/old-server/ stands for a server process that started before the index gets
-// its catalog. It has to answer what today's server answers, so it is held to the recordings of
-// test/server.test.ts. It never records: src/server.ts is the only origin of a recording.
+// The frozen copy under test/old-server/ stands for a server process that started before the index got
+// its catalog. It has to go on answering as the server of that time did, so it is held to the recordings
+// under test/expected/server/, which that server made. Nothing records into that folder any more.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
