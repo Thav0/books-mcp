@@ -1,8 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { booksOf, readCatalog, shelfOf } from "./catalog.ts";
+import { openDatabase } from "./db.ts";
 import { EVAL_DIR } from "./paths.ts";
 import { searchHybrid, searchVector, type Hit } from "./search.ts";
-import { SHELVES, shelfOf } from "./shelves.ts";
 
 type Golden = { question: string; book: string; heading?: string };
 
@@ -21,14 +22,16 @@ function matches(hit: Hit, g: Golden): boolean {
 }
 
 const modes = { vector: searchVector, hybrid: searchHybrid } as const;
+const db = openDatabase({ readOnly: true });
+const catalog = readCatalog(db);
 
 // Each question is searched inside the shelf of its expected book, the same way each MCP tool searches.
 for (const [name, search] of Object.entries(modes)) {
   const tally = new Map<string, { found: number; total: number }>();
   const misses: string[] = [];
   for (const g of golden) {
-    const shelf = shelfOf(g.book);
-    const hits = await search(g.question, LIMIT, shelf ? SHELVES[shelf] : undefined);
+    const shelf = shelfOf(catalog, g.book)?.id;
+    const hits = await search(db, g.question, LIMIT, shelf ? booksOf(catalog, shelf) : undefined);
     const found = hits.some((h) => matches(h, g));
     const key = shelf ?? "no shelf";
     const t = tally.get(key) ?? { found: 0, total: 0 };

@@ -1,6 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { basename, resolve } from "node:path";
-import { createSchema, openDatabase } from "../db.ts";
+import { readCatalog } from "../catalog.ts";
+import { acquireWriterLock, createSchema, indexExists, indexState, openDatabase, touchChangeId } from "../db.ts";
 import { embedDocuments } from "../embedding.ts";
 import { DATA_CHUNKS } from "../paths.ts";
 import type { Chunk } from "./chunk.ts";
@@ -70,6 +71,8 @@ export async function embedBook(db: ReturnType<typeof openDatabase>, slug: strin
       });
       drawProgress(slug, Math.min(start + BATCH, chunks.length), chunks.length, startedAt);
     }
+    // In the same transaction, so no reader sees the new chunks under the old change id.
+    touchChangeId(db);
     db.exec("commit");
     process.stderr.write("\n");
   } catch (error) {
@@ -82,15 +85,30 @@ async function main(onlySlug?: string): Promise<void> {
   const files = await listChunkFiles(onlySlug);
   if (!files.length) throw new Error(`no chunk file found${onlySlug ? ` for "${onlySlug}"` : ""}`);
 
-  const db = openDatabase();
-  createSchema(db);
-  for (const file of files) {
-    const chunks = await readChunks(file.path);
-    const t0 = performance.now();
-    await embedBook(db, file.slug, chunks);
-    console.log(`${file.slug}: ${chunks.length} chunks in ${((performance.now() - t0) / 1000).toFixed(0)} s`);
+  const lock = acquireWriterLock();
+  let db: ReturnType<typeof openDatabase> | null = null;
+  try {
+    // Without an index file nothing is opened, so a run that stops here leaves none behind.
+    if (indexExists()) db = openDatabase();
+    if (db && indexState(db) === "legacy") {
+      throw new Error("this library was made before the catalog tables. Run `node src/cli.ts migrate` first, then run this again.");
+    }
+    // readCatalog throws the NewerSchemaError of a newer library, and finds no source in an empty one.
+    const known = new Set(readCatalog(db).sources.map((source) => source.slug));
+    const unknown = files.map((file) => file.slug).filter((slug) => !known.has(slug));
+    if (unknown.length) throw new Error(`no source row in the library for: ${unknown.join(", ")}. Nothing was written.`);
+
+    createSchema(db!);
+    for (const file of files) {
+      const chunks = await readChunks(file.path);
+      const t0 = performance.now();
+      await embedBook(db!, file.slug, chunks);
+      console.log(`${file.slug}: ${chunks.length} chunks in ${((performance.now() - t0) / 1000).toFixed(0)} s`);
+    }
+  } finally {
+    db?.close();
+    lock.release();
   }
-  db.close();
 }
 
 if (process.argv[1] === import.meta.filename) {

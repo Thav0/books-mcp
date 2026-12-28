@@ -1,5 +1,5 @@
-import { openDatabase } from "./db.ts";
-import { embedQuery } from "./embedding.ts";
+import { readMeta, type Db } from "./db.ts";
+import { embedQuery, getEmbedder } from "./embedding.ts";
 
 export type Hit = {
   id: string;
@@ -12,10 +12,23 @@ export type Hit = {
 
 type Row = { id: string; book: string; headings: string; text: string; timestamp: string | null; distance: number };
 
-let db: ReturnType<typeof openDatabase> | null = null;
-function getDb() {
-  db ??= openDatabase({ readOnly: true });
-  return db;
+// A query vector from another model finds nothing and raises no error, so the index is asked first.
+function assertSameProfile(db: Db): void {
+  const meta = readMeta(db);
+  // A library made before the catalog tables has no meta table, so there is nothing to compare.
+  if (!Object.keys(meta).length) return;
+  const { profile } = getEmbedder();
+  const stored = [meta.embed_model, meta.embed_dtype, meta.embed_dims, meta.embed_query_prefix];
+  const used = [profile.model, profile.dtype, String(profile.dims), profile.queryPrefix];
+  if (stored.every((value, i) => value === used[i])) return;
+  const describe = ([model, dtype, dims, prefix]: (string | undefined)[]) =>
+    `${model} (dtype ${dtype}, ${dims} dims, query prefix "${prefix}")`;
+  throw new Error(`the index was embedded with ${describe(stored)}, and this process embeds queries with ${describe(used)}`);
+}
+
+async function embedFor(db: Db, query: string): Promise<Float32Array> {
+  assertSameProfile(db);
+  return embedQuery(query);
 }
 
 function placeholders(books: readonly string[]): string {
@@ -29,9 +42,9 @@ function toHit(row: Omit<Row, "distance">, score: number): Hit {
 // With a book list the filter runs before ranking: every chunk of those books is scored
 // (a brute-force scan, a few ms at this size), so a small book never comes back short.
 // Without one, the vec0 KNN index ranks the whole library.
-function nearest(vector: Float32Array, k: number, books?: readonly string[]): Row[] {
+function nearest(db: Db, vector: Float32Array, k: number, books?: readonly string[]): Row[] {
   if (!books) {
-    return getDb()
+    return db
       .prepare(
         `select c.id, c.book, c.headings, c.text, c.timestamp, v.distance
          from chunks_vec v join chunks c on c.id = v.id
@@ -40,7 +53,7 @@ function nearest(vector: Float32Array, k: number, books?: readonly string[]): Ro
       )
       .all(vector) as Row[];
   }
-  return getDb()
+  return db
     .prepare(
       `select c.id, c.book, c.headings, c.text, c.timestamp, vec_distance_cosine(v.embedding, ?) as distance
        from chunks_vec v cross join chunks c on c.id = v.id
@@ -50,8 +63,9 @@ function nearest(vector: Float32Array, k: number, books?: readonly string[]): Ro
     .all(vector, ...books) as Row[];
 }
 
-export async function searchVector(query: string, limit = 5, books?: readonly string[]): Promise<Hit[]> {
-  return nearest(await embedQuery(query), limit, books).map((r) => toHit(r, 1 - r.distance));
+export async function searchVector(db: Db, query: string, limit = 5, books?: readonly string[]): Promise<Hit[]> {
+  if (books?.length === 0) return [];
+  return nearest(db, await embedFor(db, query), limit, books).map((r) => toHit(r, 1 - r.distance));
 }
 
 export function formatHit(hit: Hit): string {
@@ -67,24 +81,23 @@ function toFtsQuery(text: string): string {
   return words.map((w) => `"${w}"`).join(" ");
 }
 
-export function searchFtsIds(query: string, limit: number, books?: readonly string[]): string[] {
+export function searchFtsIds(db: Db, query: string, limit: number, books?: readonly string[]): string[] {
   const fts = toFtsQuery(query);
-  if (!fts) return [];
+  if (!fts || books?.length === 0) return [];
   const sql = books
     ? `select f.id from chunks_fts f join chunks c on c.id = f.id
        where chunks_fts match ? and c.book in (${placeholders(books)})
        order by f.rank limit ${Math.trunc(limit)}`
     : `select id from chunks_fts where chunks_fts match ? order by rank limit ${Math.trunc(limit)}`;
-  const rows = getDb()
-    .prepare(sql)
-    .all(fts, ...(books ?? [])) as { id: string }[];
+  const rows = db.prepare(sql).all(fts, ...(books ?? [])) as { id: string }[];
   return rows.map((r) => r.id);
 }
 
-export async function searchHybrid(query: string, limit = 5, books?: readonly string[]): Promise<Hit[]> {
+export async function searchHybrid(db: Db, query: string, limit = 5, books?: readonly string[]): Promise<Hit[]> {
+  if (books?.length === 0) return [];
   const pool = limit * 4;
-  const vectorIds = nearest(await embedQuery(query), pool, books).map((r) => r.id);
-  const lists = [vectorIds, searchFtsIds(query, pool, books)];
+  const vectorIds = nearest(db, await embedFor(db, query), pool, books).map((r) => r.id);
+  const lists = [vectorIds, searchFtsIds(db, query, pool, books)];
 
   const scores = new Map<string, number>();
   for (const ids of lists) {
@@ -92,7 +105,7 @@ export async function searchHybrid(query: string, limit = 5, books?: readonly st
   }
 
   const ranked = [...scores.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit);
-  const select = getDb().prepare("select id, book, headings, text, timestamp from chunks where id = ?");
+  const select = db.prepare("select id, book, headings, text, timestamp from chunks where id = ?");
   const hits: Hit[] = [];
   for (const [id, score] of ranked) {
     const row = select.get(id) as Omit<Row, "distance"> | undefined;
