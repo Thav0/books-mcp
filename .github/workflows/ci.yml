@@ -3,6 +3,11 @@ name: CI
 on:
   push:
   workflow_dispatch:
+    inputs:
+      slow:
+        description: Also run the slow test with the real embedding model
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -28,3 +33,24 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
+
+  slow:
+    # Started by hand only: it downloads the embedding model and embeds 200 chunks with it, where every
+    # other test uses the fake embedder.
+    if: github.event_name == 'workflow_dispatch' && inputs.slow
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11.25.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:slow
