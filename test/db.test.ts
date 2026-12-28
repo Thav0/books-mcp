@@ -291,7 +291,8 @@ test("an open write transaction does not hold back a reader of a WAL index", (t)
   writer.exec("delete from chunks");
   const t0 = performance.now();
   assert.deepStrictEqual(countsOf(reader), expected);
-  assert.ok(performance.now() - t0 < 100);
+  // A reader that waited would take the whole busy timeout.
+  assert.ok(performance.now() - t0 < BUSY_TIMEOUT_MS / 5);
   writer.exec("rollback");
 });
 
