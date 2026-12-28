@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { DATA_SNAPSHOTS, EVAL_DIR } from "./paths.ts";
 import { searchFtsIds, searchHybrid, searchVector } from "./search.ts";
 import { SHELVES, shelfOf, type Shelf } from "./shelves.ts";
 
@@ -10,8 +11,6 @@ import { SHELVES, shelfOf, type Shelf } from "./shelves.ts";
 //   node src/snapshot.ts save before
 //   node src/snapshot.ts diff before after
 const GUARDED: readonly Shelf[] = ["product", "system-design", "typescript", "ai"];
-const ROOT = resolve(import.meta.dirname, "..");
-const DIR = resolve(ROOT, "data/snapshots");
 const TOP = 10;
 const FTS_TOP = 20;
 
@@ -19,12 +18,12 @@ type Ranked = { id: string; score: number }[];
 type Item = { query: string; shelf: Shelf; vector: Ranked; hybrid: Ranked; fts: string[] };
 
 async function readJsonl<T>(file: string): Promise<T[]> {
-  return (await readFile(resolve(ROOT, file), "utf8")).split("\n").filter(Boolean).map((line) => JSON.parse(line) as T);
+  return (await readFile(resolve(EVAL_DIR, file), "utf8")).split("\n").filter(Boolean).map((line) => JSON.parse(line) as T);
 }
 
 async function loadQueries(): Promise<{ query: string; shelf: Shelf }[]> {
-  const golden = await readJsonl<{ question: string; book: string }>("eval/questions.jsonl");
-  const guard = await readJsonl<{ query: string; shelf: Shelf }>("eval/guard-queries.jsonl");
+  const golden = await readJsonl<{ question: string; book: string }>("questions.jsonl");
+  const guard = await readJsonl<{ query: string; shelf: Shelf }>("guard-queries.jsonl");
   const fromGolden = golden.flatMap((g) => {
     const shelf = shelfOf(g.book);
     return shelf && GUARDED.includes(shelf) ? [{ query: g.question, shelf }] : [];
@@ -45,8 +44,8 @@ async function save(name: string): Promise<void> {
       fts: searchFtsIds(query, FTS_TOP, books),
     });
   }
-  await mkdir(DIR, { recursive: true });
-  await writeFile(resolve(DIR, `${name}.json`), JSON.stringify(items));
+  await mkdir(DATA_SNAPSHOTS, { recursive: true });
+  await writeFile(resolve(DATA_SNAPSHOTS, `${name}.json`), JSON.stringify(items));
   console.log(`saved ${items.length} queries to data/snapshots/${name}.json`);
 }
 
@@ -54,7 +53,7 @@ const same = (a: string[], b: string[]) => a.length === b.length && a.every((id,
 const ids = (r: Ranked, n: number) => r.slice(0, n).map((h) => h.id);
 
 async function diff(beforeName: string, afterName: string): Promise<void> {
-  const load = async (n: string) => JSON.parse(await readFile(resolve(DIR, `${n}.json`), "utf8")) as Item[];
+  const load = async (n: string) => JSON.parse(await readFile(resolve(DATA_SNAPSHOTS, `${n}.json`), "utf8")) as Item[];
   const [before, after] = [await load(beforeName), await load(afterName)];
   const key = (item: Item) => `${item.shelf}\n${item.query}`;
   const afterByKey = new Map(after.map((a) => [key(a), a]));
