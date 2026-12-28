@@ -1,9 +1,14 @@
-import { readdir, readFile } from "node:fs/promises";
-import { basename, resolve } from "node:path";
-import { readCatalog } from "../catalog.ts";
-import { acquireWriterLock, createSchema, indexExists, indexState, openDatabase, touchChangeId } from "../db.ts";
-import { embedDocuments } from "../embedding.ts";
-import { DATA_CHUNKS } from "../paths.ts";
+import { createHash } from "node:crypto";
+import { appendFile, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { basename, join, resolve } from "node:path";
+import { backupIndex, pruneBackups } from "../backup.ts";
+import { exportCatalog, readCatalog, type Source } from "../catalog.ts";
+import { createSchema, indexExists, indexState, openDatabase, waitForWriterLock, type Db } from "../db.ts";
+import { embedDocuments, getEmbedder } from "../embedding.ts";
+import { DATA_CHUNKS, DATA_TMP } from "../paths.ts";
+import type { VectorProfile } from "../pipeline/embed.ts";
+import { loadSource } from "../pipeline/load.ts";
+import type { SourceFile } from "../pipeline/types.ts";
 import type { Chunk } from "./chunk.ts";
 
 const BATCH = 16;
@@ -35,49 +40,86 @@ async function listChunkFiles(onlySlug?: string): Promise<{ slug: string; path: 
     .sort((a, b) => a.slug.localeCompare(b.slug));
 }
 
-async function readChunks(path: string): Promise<Chunk[]> {
-  const lines = (await readFile(path, "utf8")).split("\n").filter(Boolean);
-  return lines.map((line) => JSON.parse(line) as Chunk);
+// The catalog rows of the chunk files. It stops for a source that this script must not write.
+function rowsOf(db: Db | null, slugs: string[]): Source[] {
+  if (db && indexState(db) === "legacy") {
+    throw new Error("this library was made before the catalog tables. Run `node src/cli.ts migrate` first, then run this again.");
+  }
+  // readCatalog throws the NewerSchemaError of a newer library, and finds no source in an empty one.
+  const known = new Map(readCatalog(db).sources.map((source) => [source.slug, source]));
+  const unknown = slugs.filter((slug) => !known.has(slug));
+  if (unknown.length) throw new Error(`no source row in the library for: ${unknown.join(", ")}. Nothing was written.`);
+  const fromJob = db!.prepare("select 1 from sources where slug = ? and job_id is not null");
+  const imported = slugs.filter((slug) => fromJob.get(slug));
+  if (imported.length) {
+    throw new Error(`made by an import job: ${imported.join(", ")}. Use \`node src/cli.ts import\` for it. Nothing was written.`);
+  }
+  return slugs.map((slug) => known.get(slug)!);
 }
 
-export async function embedBook(db: ReturnType<typeof openDatabase>, slug: string, chunks: Chunk[]): Promise<void> {
-  const insertChunk = db.prepare(
-    "insert into chunks (id, book, headings, text, timestamp, tokens) values (?, ?, ?, ?, ?, ?)",
-  );
-  const insertVec = db.prepare("insert into chunks_vec (id, embedding) values (?, ?)");
-  const insertFts = db.prepare("insert into chunks_fts (id, headings, text) values (?, ?, ?)");
-  const deleteVec = db.prepare("delete from chunks_vec where id = ?");
-  const deleteFts = db.prepare("delete from chunks_fts where id = ?");
+// The vectors of one chunk file, written in the layout of a job folder. No database is open meanwhile.
+export async function embedBook(source: Source, chunkFile: string, dir: string): Promise<void> {
+  const { slug } = source;
+  const data = await readFile(chunkFile);
+  const chunks = data
+    .toString("utf8")
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => JSON.parse(line) as Chunk);
+  const fileOf = (extension: string) => join(dir, `${slug}.${extension}`);
 
-  db.exec("begin");
+  const startedAt = performance.now();
+  drawProgress(slug, 0, chunks.length, startedAt);
+  await writeFile(fileOf("f32"), "");
+  for (let start = 0; start < chunks.length; start += BATCH) {
+    const batch = chunks.slice(start, start + BATCH);
+    const vectors = await embedDocuments(batch.map((c) => `${c.headings.join(" > ")}\n\n${c.text}`));
+    await appendFile(fileOf("f32"), Buffer.concat(vectors.map((v) => new Uint8Array(v.buffer, v.byteOffset, v.byteLength))));
+    drawProgress(slug, Math.min(start + BATCH, chunks.length), chunks.length, startedAt);
+  }
+  process.stderr.write("\n");
+
+  const embedder = getEmbedder();
+  const profile: VectorProfile = {
+    ...embedder.profile,
+    batch: "16",
+    device: "cpu",
+    packageVersion: embedder.packageVersion,
+    chunksSha256: createHash("sha256").update(data).digest("hex"),
+    total: chunks.length,
+    done: chunks.length,
+  };
+  // No file was dropped and no job made this source, so only its catalog row is known.
+  const file: SourceFile = { source, shelf: null, jobId: null, originName: "", originSha256: "", settings: {} };
+  await writeFile(fileOf("jsonl"), data);
+  await writeFile(fileOf("ids"), chunks.map((chunk) => `${chunk.id}\n`).join(""));
+  await writeFile(fileOf("profile.json"), JSON.stringify(profile));
+  await writeFile(join(dir, "source.json"), JSON.stringify(file));
+}
+
+type Embedded = { slug: string; dir: string; seconds: number };
+
+// The writer lock is held only here, and not while the vectors are made. The run waits for it: the
+// vectors took minutes, and whoever holds the lock is done in seconds.
+async function writeToIndex(folders: Embedded[]): Promise<void> {
+  const lock = await waitForWriterLock();
   try {
-    const old = db.prepare("select id from chunks where book = ?").all(slug) as { id: string }[];
-    for (const { id } of old) {
-      deleteVec.run(id);
-      deleteFts.run(id);
+    const db = openDatabase();
+    try {
+      // Asked again: a job may have been promoted while the vectors were made.
+      rowsOf(db, folders.map((folder) => folder.slug));
+      createSchema(db);
+      await backupIndex();
+      for (const { slug, dir, seconds } of folders) {
+        const { chunks, ms } = loadSource(db, slug, dir);
+        console.log(`${slug}: ${chunks} chunks in ${(seconds + ms / 1000).toFixed(0)} s`);
+      }
+      exportCatalog(db);
+    } finally {
+      db.close();
     }
-    db.prepare("delete from chunks where book = ?").run(slug);
-
-    const startedAt = performance.now();
-    drawProgress(slug, 0, chunks.length, startedAt);
-    for (let start = 0; start < chunks.length; start += BATCH) {
-      const batch = chunks.slice(start, start + BATCH);
-      const vectors = await embedDocuments(batch.map((c) => `${c.headings.join(" > ")}\n\n${c.text}`));
-      batch.forEach((c, i) => {
-        const headings = c.headings.join(" > ");
-        insertChunk.run(c.id, c.book, JSON.stringify(c.headings), c.text, c.timestamp, c.tokens);
-        insertVec.run(c.id, vectors[i]!);
-        insertFts.run(c.id, headings, c.text);
-      });
-      drawProgress(slug, Math.min(start + BATCH, chunks.length), chunks.length, startedAt);
-    }
-    // In the same transaction, so no reader sees the new chunks under the old change id.
-    touchChangeId(db);
-    db.exec("commit");
-    process.stderr.write("\n");
-  } catch (error) {
-    db.exec("rollback");
-    throw error;
+  } finally {
+    lock.release();
   }
 }
 
@@ -85,29 +127,36 @@ async function main(onlySlug?: string): Promise<void> {
   const files = await listChunkFiles(onlySlug);
   if (!files.length) throw new Error(`no chunk file found${onlySlug ? ` for "${onlySlug}"` : ""}`);
 
-  const lock = acquireWriterLock();
-  let db: ReturnType<typeof openDatabase> | null = null;
+  // Asked before the long part, and under the lock: a run that could not write at its end stops here, and
+  // no other writer changes the catalog during the look. Without an index file nothing is opened, so a run
+  // that stops here leaves none behind.
+  let sources: Source[];
+  const lock = await waitForWriterLock();
   try {
-    // Without an index file nothing is opened, so a run that stops here leaves none behind.
-    if (indexExists()) db = openDatabase();
-    if (db && indexState(db) === "legacy") {
-      throw new Error("this library was made before the catalog tables. Run `node src/cli.ts migrate` first, then run this again.");
-    }
-    // readCatalog throws the NewerSchemaError of a newer library, and finds no source in an empty one.
-    const known = new Set(readCatalog(db).sources.map((source) => source.slug));
-    const unknown = files.map((file) => file.slug).filter((slug) => !known.has(slug));
-    if (unknown.length) throw new Error(`no source row in the library for: ${unknown.join(", ")}. Nothing was written.`);
-
-    createSchema(db!);
-    for (const file of files) {
-      const chunks = await readChunks(file.path);
-      const t0 = performance.now();
-      await embedBook(db!, file.slug, chunks);
-      console.log(`${file.slug}: ${chunks.length} chunks in ${((performance.now() - t0) / 1000).toFixed(0)} s`);
+    const db = indexExists() ? openDatabase() : null;
+    try {
+      sources = rowsOf(db, files.map((file) => file.slug));
+    } finally {
+      db?.close();
     }
   } finally {
-    db?.close();
     lock.release();
+  }
+
+  const folders: Embedded[] = [];
+  try {
+    await mkdir(DATA_TMP, { recursive: true });
+    for (const [i, file] of files.entries()) {
+      const folder = { slug: file.slug, dir: await mkdtemp(join(DATA_TMP, `embed-${file.slug}-`)), seconds: 0 };
+      folders.push(folder);
+      const startedAt = performance.now();
+      await embedBook(sources[i]!, file.path, folder.dir);
+      folder.seconds = (performance.now() - startedAt) / 1000;
+    }
+    await writeToIndex(folders);
+    pruneBackups();
+  } finally {
+    for (const { dir } of folders) await rm(dir, { recursive: true, force: true });
   }
 }
 

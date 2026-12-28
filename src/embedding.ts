@@ -1,9 +1,13 @@
 import type { FeatureExtractionPipeline } from "@huggingface/transformers";
+import { readFileSync } from "node:fs";
+import { findPackageJSON } from "node:module";
+import { setTimeout as sleep } from "node:timers/promises";
 import { FIXTURE_MARKER, isFixtureLibrary, LIBRARY } from "./paths.ts";
 
 export const MODEL = "nomic-ai/nomic-embed-text-v1.5";
 export const DIMENSIONS = 768;
 
+const LIBRARY_PACKAGE = "@huggingface/transformers";
 const DTYPE = "q8";
 const DOC_PREFIX = "search_document: ";
 const QUERY_PREFIX = "search_query: ";
@@ -11,9 +15,14 @@ const QUERY_PREFIX = "search_query: ";
 // What an index has to record about its vectors, so it never gets a query vector from another model.
 export type EmbedProfile = { model: string; dtype: string; dims: number; docPrefix: string; queryPrefix: string };
 
+export type DownloadProgress = { file: string; loaded: number; total: number };
+
 export type Embedder = {
   readonly name: string;
   readonly profile: EmbedProfile;
+  readonly packageVersion: string; // of the embedding package, because a new one may give other vectors
+  // Loads what embedding needs, so a download happens before the first text and can be shown.
+  prepare(onProgress?: (p: DownloadProgress) => void): Promise<void>;
   embedDocuments(texts: string[]): Promise<Float32Array[]>;
   embedQuery(text: string): Promise<Float32Array>;
 };
@@ -21,12 +30,34 @@ export type Embedder = {
 let extractor: FeatureExtractionPipeline | null = null;
 
 // The model library is imported here and not at the top, so a process that uses the fake never loads it.
-async function load(): Promise<FeatureExtractionPipeline> {
+async function load(onProgress?: (p: DownloadProgress) => void): Promise<FeatureExtractionPipeline> {
   if (!extractor) {
     const { pipeline } = await import("@huggingface/transformers");
-    extractor = await pipeline("feature-extraction", MODEL, { dtype: DTYPE });
+    extractor = await pipeline("feature-extraction", MODEL, {
+      dtype: DTYPE,
+      progress_callback: (event) => {
+        if (event.status === "progress") onProgress?.({ file: event.file, loaded: event.loaded, total: event.total });
+      },
+    });
   }
   return extractor;
+}
+
+async function prepare(onProgress?: (p: DownloadProgress) => void): Promise<void> {
+  const { ModelRegistry } = await import("@huggingface/transformers");
+  const onMachine = () => ModelRegistry.is_pipeline_cached("feature-extraction", MODEL, { dtype: DTYPE });
+  // The library also reports progress while it reads its cache, and that is not a download.
+  const cached = await onMachine();
+  try {
+    await load(cached ? undefined : onProgress);
+  } catch (error) {
+    // When the files are on the machine, the download is not what went wrong.
+    if (await onMachine()) throw error;
+    throw new Error(
+      "the embedding model is not on this machine and the download failed: connect to the network and run the import again",
+      { cause: error },
+    );
+  }
 }
 
 async function embed(texts: string[]): Promise<Float32Array[]> {
@@ -39,6 +70,11 @@ async function embed(texts: string[]): Promise<Float32Array[]> {
 const real: Embedder = {
   name: MODEL,
   profile: { model: MODEL, dtype: DTYPE, dims: DIMENSIONS, docPrefix: DOC_PREFIX, queryPrefix: QUERY_PREFIX },
+  // Read from the package file that Node resolves, so the model library does not have to be loaded.
+  get packageVersion() {
+    return JSON.parse(readFileSync(findPackageJSON(LIBRARY_PACKAGE, import.meta.url)!, "utf8")).version as string;
+  },
+  prepare,
   embedDocuments: (texts) => embed(texts.map((text) => `${DOC_PREFIX}${text}`)),
   async embedQuery(text) {
     const [vector] = await embed([`${QUERY_PREFIX}${text}`]);
@@ -73,8 +109,13 @@ function assertFixtureLibrary(): void {
 const fake: Embedder = {
   name: "fake",
   profile: { model: "fake-hash", dtype: "none", dims: DIMENSIONS, docPrefix: "", queryPrefix: "" },
+  packageVersion: "fake-1",
+  async prepare() {},
   async embedDocuments(texts) {
     assertFixtureLibrary();
+    // A test of progress, cancel or kill needs embedding to take time.
+    const delay = Number(process.env.BOOKS_MCP_FAKE_EMBED_MS || 0);
+    if (delay) await sleep(delay * texts.length);
     return texts.map(fakeVector);
   },
   async embedQuery(text) {

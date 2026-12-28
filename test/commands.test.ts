@@ -2,7 +2,9 @@
 // The tests share one library and run in the order written, because the snapshot tests build on each
 // other.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
+import { readdirSync } from "node:fs";
 import { appendFile, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -164,4 +166,73 @@ describe("the old commands on a fixture library", () => {
     printed(["src/snapshot.ts", "save", "three"]);
     assertAllIdentical(printed(["src/snapshot.ts", "diff", "one", "three"]));
   });
+});
+
+// The rows of this library were written by the script of before the catalog, so they are what the old
+// command wrote into the index before it went through a folder of vectors.
+test("embed.ts writes the same rows with one backup and a new change id, and refuses a source of a job", async (t) => {
+  const { acquireWriterLock, changeIdOf, openIndex } = await import("../src/db.ts");
+  const library = await makeTempLibrary();
+  t.after(library.remove);
+  await buildFixtureLibrary(library.dir);
+  const env = { ...process.env, BOOKS_MCP_HOME: library.dir, BOOKS_MCP_EMBEDDER: "fake", MODE: "" };
+  const embed = (...args: string[]) =>
+    spawnSync(process.execPath, [join(ROOT, "src/ingest/embed.ts"), ...args], { encoding: "utf8", env });
+  const read = () => {
+    const db = openIndex(join(library.dir, "db", "books.sqlite"));
+    try {
+      const all = (sql: string) => db.prepare(sql).all();
+      return {
+        changeId: changeIdOf(db),
+        chunks: all("select * from chunks order by id"),
+        vectors: all("select id, hex(embedding) as bytes from chunks_vec order by id"),
+        texts: all("select id, headings, text from chunks_fts order by id"),
+      };
+    } finally {
+      db.close();
+    }
+  };
+  const backups = () => readdirSync(join(library.dir, "backups")).filter((name) => !name.startsWith("migrate-"));
+  const embedFolders = () => readdirSync(join(library.dir, "tmp")).filter((name) => name.startsWith("embed-"));
+
+  const before = read();
+  assert.equal(backups().length, 0);
+  const run = embed();
+  assert.equal(run.status, 0, run.stderr);
+  const after = read();
+  assert.notEqual(after.changeId, before.changeId);
+  assert.deepEqual({ ...after, changeId: "" }, { ...before, changeId: "" });
+  assert.equal(backups().length, 1);
+  assert.deepEqual(embedFolders(), []);
+
+  // While the vectors are made, another process can take the writer lock.
+  const slow = spawn(process.execPath, [join(ROOT, "src/ingest/embed.ts")], {
+    stdio: ["ignore", "ignore", "pipe"],
+    env: { ...env, BOOKS_MCP_FAKE_EMBED_MS: "200" },
+  });
+  const exited = once(slow, "exit");
+  t.after(async () => {
+    slow.kill();
+    await exited;
+  });
+  await once(slow.stderr, "data");
+  acquireWriterLock(join(library.dir, "db", "writer.lock")).release();
+  slow.kill();
+  await exited;
+
+  const db = openIndex(join(library.dir, "db", "books.sqlite"));
+  try {
+    db.prepare("update sources set job_id = 'job-1' where slug = 'inspired'").run();
+  } finally {
+    db.close();
+  }
+  const unchanged = read();
+  const folders = embedFolders();
+  const made = backups();
+  for (const args of [[], ["inspired"]]) {
+    const refused = embed(...args);
+    assert.equal(refused.status, 1, refused.stdout);
+    assert.match(refused.stderr, /made by an import job: inspired\. Use `node src\/cli\.ts import` for it/);
+  }
+  assert.deepEqual([read(), embedFolders(), backups()], [unchanged, folders, made]);
 });
