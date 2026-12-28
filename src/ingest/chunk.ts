@@ -126,14 +126,50 @@ async function packSection(section: Section): Promise<Omit<Chunk, "id" | "book">
   return chunks;
 }
 
-export async function chunkMarkdown(markdown: string, book: string): Promise<Chunk[]> {
+const sameSection = (a: Chunk, b: Chunk) =>
+  a.headings.length === b.headings.length && a.headings.every((heading, i) => heading === b.headings[i]);
+
+// The two chunks are given in reading order.
+function joinChunks(first: Chunk, second: Chunk): Chunk {
+  const text = `${first.text}\n\n${second.text}`;
+  return { ...first, text, timestamp: first.timestamp ?? second.timestamp, tokens: estimateTokens(text) };
+}
+
+// A chunk of only a few words is hard to find and says little when it is found, so it joins a neighbour of
+// its own section: the one before it, or else the one after it. The list that is given is not changed.
+export function mergeSmallChunks(chunks: readonly Chunk[], minTokens: number): Chunk[] {
+  // A full chunk still has room for a few small neighbours.
+  const limit = MAX_CHARS + 4 * minTokens;
+  const fits = (first: Chunk, second: Chunk) =>
+    sameSection(first, second) && first.text.length + 2 + second.text.length <= limit;
+
+  const waiting = [...chunks];
+  const merged: Chunk[] = [];
+  for (let i = 0; i < waiting.length; i++) {
+    const chunk = waiting[i]!;
+    const before = merged.at(-1);
+    const next = waiting[i + 1];
+    if (chunk.tokens >= minTokens) merged.push(chunk);
+    else if (before && fits(before, chunk)) merged[merged.length - 1] = joinChunks(before, chunk);
+    // The joined chunk takes the place of the next one, so it is looked at again when it is still small.
+    else if (next && fits(chunk, next)) waiting[i + 1] = joinChunks(chunk, next);
+    else merged.push(chunk);
+  }
+  return merged.map((chunk, i) => ({ ...chunk, id: `${chunk.book}#${i}` }));
+}
+
+export async function chunkMarkdown(
+  markdown: string,
+  book: string,
+  options: { mergeUnder?: number } = {},
+): Promise<Chunk[]> {
   const chunks: Chunk[] = [];
   for (const section of parseSections(markdown)) {
     for (const chunk of await packSection(section)) {
       chunks.push({ id: `${book}#${chunks.length}`, book, ...chunk });
     }
   }
-  return chunks;
+  return options.mergeUnder === undefined ? chunks : mergeSmallChunks(chunks, options.mergeUnder);
 }
 
 // The chunk file, one chunk on each line.

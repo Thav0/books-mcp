@@ -72,6 +72,10 @@ function importToReview(library: string, slug: string, markdown: string, shelf =
   return /^job (\S+)$/m.exec(result.stdout)![1]!;
 }
 
+// The sources of these tests move guarded lists on purpose, so each promote carries the yes of the owner.
+// What the guard does to a promote has its own tests in promote-guard.test.ts.
+const ACCEPT = ["--accept", "the lists move on purpose"];
+
 // For a command that has to succeed.
 const command = (library: string, ...args: string[]) => printed(library, "src/cli.ts", ...args);
 
@@ -154,7 +158,7 @@ test("promote backs the index up, then makes live what the guard copy holds", as
   assert.deepEqual(stateOf(indexOf(library)), before);
   assert.deepEqual(automaticBackups(library), []);
 
-  const output = command(library, "promote", id);
+  const output = command(library, "promote", id, ...ACCEPT);
   const made = automaticBackups(library);
   assert.equal(made.length, 1, String(made));
   assert.match(output, new RegExp(`^backup made: ${made[0]}$`, "m"));
@@ -183,7 +187,7 @@ test("a promote whose backup cannot be written changes nothing, and the job wait
   rmSync(join(library, "backups"), { recursive: true });
   writeFileSync(join(library, "backups"), "not a folder");
 
-  const result = cli(library, "promote", id);
+  const result = cli(library, "promote", id, ...ACCEPT);
   assert.equal(result.status, 1, result.stdout);
   const line = result.stderr.trimEnd();
   assert.ok(line.includes("backups") && !line.includes("\n"), result.stderr);
@@ -193,17 +197,18 @@ test("a promote whose backup cannot be written changes nothing, and the job wait
 
   // With the folder back, the same job goes in and keeps no old line.
   rmSync(join(library, "backups"));
-  command(library, "promote", id);
+  command(library, "promote", id, ...ACCEPT);
   assert.deepEqual([jobRow(library, id).state, jobRow(library, id).error], ["done", null]);
 });
 
-test("promote is refused on a library without the fixture marker, and writes nothing into it", async (t) => {
+test("promote asks for no marker: a library without one hears that the job is not there", async (t) => {
   const library = await makeTempLibrary();
   t.after(library.remove);
-  const result = cli(library.dir, "promote", randomUUID());
+  const id = randomUUID();
+  const result = cli(library.dir, "promote", id);
   assert.equal(result.status, 1, result.stdout);
-  assert.match(result.stderr, /^promote is not open for a real library yet: .* marker, so nothing was changed\.\n$/);
-  assert.deepEqual(readdirSync(library.dir), []);
+  assert.equal(result.stderr, `there is no job "${id}"\n`);
+  assert.equal(existsSync(indexOf(library.dir)), false);
 });
 
 test("discard removes the guard copy and the folder of the job, and nothing of the live source", async (t) => {
@@ -231,7 +236,7 @@ test("discard removes the guard copy and the folder of the job, and nothing of t
 test("discard refuses a live job, a queued job and a wrong id, and runs again on a discarded job", async (t) => {
   const library = await copyOf(t, template.dir);
   const live = importToReview(library, "night-log", NIGHT_LOG);
-  command(library, "promote", live);
+  command(library, "promote", live, ...ACCEPT);
   // The folder that the wrong id below would name as the folder of a job.
   mkdirSync(join(library, "x"));
   writeFileSync(join(library, "x", "keep.txt"), "kept");
@@ -278,14 +283,14 @@ test("a source that a restore took out of the index can be promoted a second tim
   const library = await copyOf(t, template.dir);
   const before = stateOf(indexOf(library));
   const id = importToReview(library, "night-log", NIGHT_LOG);
-  const backup = /^backup made: (\S+)$/m.exec(command(library, "promote", id))![1]!;
+  const backup = /^backup made: (\S+)$/m.exec(command(library, "promote", id, ...ACCEPT))![1]!;
   assert.equal(listed(library, id), "live");
 
   command(library, "restore", backup);
   assert.deepEqual(stateOf(indexOf(library)).counts, before.counts);
   assert.equal(listed(library, id), "not live");
 
-  assert.match(command(library, "promote", id), /^staged again: /m);
+  assert.match(command(library, "promote", id, ...ACCEPT), /^staged again: /m);
   assert.deepEqual(
     stateOf(indexOf(library)).counts,
     before.counts.map((n) => n + 3),
@@ -293,7 +298,7 @@ test("a source that a restore took out of the index can be promoted a second tim
   assert.equal(sourceRow(library, "night-log")!.job_id, id);
   assert.equal(listed(library, id), "live");
   assert.equal(jobRow(library, id).state, "done");
-  const third = cli(library, "promote", id);
+  const third = cli(library, "promote", id, ...ACCEPT);
   assert.equal(third.status, 1, third.stdout);
   assert.match(third.stderr, /^job \S+ is live already: its source is in the index\n$/);
 });
@@ -306,7 +311,7 @@ test("vectors of another model send the job back to the embed stage, and nothing
     inspect(indexOf(library), (db) => db.prepare("update meta set value = ? where key = 'embed_dtype'").run(value));
   setDtype("q8");
 
-  const result = cli(library, "promote", id);
+  const result = cli(library, "promote", id, ...ACCEPT);
   assert.equal(result.status, 1, result.stdout);
   assert.match(
     result.stderr,
@@ -314,7 +319,8 @@ test("vectors of another model send the job back to the embed stage, and nothing
   );
   const job = jobRow(library, id);
   assert.deepEqual([job.state, job.error], ["interrupted", result.stderr.trimEnd()]);
-  for (const name of ["night-log.f32", "night-log.ids", "night-log.profile.json", "index.json"]) {
+  // The guard result and the yes of the owner were about the old vectors, so they are gone as well.
+  for (const name of ["night-log.f32", "night-log.ids", "night-log.profile.json", "index.json", "guard.json", "accepted.json"]) {
     assert.equal(existsSync(join(jobFolder(library, id), name)), false, name);
   }
   assert.deepEqual(guardFiles(library, id), []);
@@ -332,7 +338,7 @@ test("on a library with no index, promote makes one that the server answers from
   const id = importToReview(library.dir, "night-log", NIGHT_LOG, "harbour");
   assert.equal(existsSync(indexOf(library.dir)), false);
 
-  command(library.dir, "promote", id);
+  command(library.dir, "promote", id, ...ACCEPT);
   assert.equal(inspect(indexOf(library.dir), journalModeOf), "wal");
   assert.deepEqual(stateOf(indexOf(library.dir)).counts, [3, 3, 3]);
   const catalog = inspect(indexOf(library.dir), readCatalog);
@@ -372,7 +378,7 @@ test("a source of the old scripts is replaced as a whole, and the other sources 
   assert.match(JSON.stringify(rowsOf(library, "shape-up")[0]), /lantern/);
 
   const id = importToReview(library, "shape-up", SHORT_NOTES);
-  command(library, "promote", id);
+  command(library, "promote", id, ...ACCEPT);
 
   const expected = counts.map((n) => n - old + 2);
   assert.deepEqual(stateOf(indexOf(library)).counts, expected);
@@ -416,11 +422,11 @@ test("an import of a live slug keeps what its catalog row says, and only --title
   };
   const before = kept();
 
-  command(library, "promote", importToReview(library, "inspired", SHORT_NOTES));
+  command(library, "promote", importToReview(library, "inspired", SHORT_NOTES), ...ACCEPT);
   assert.deepEqual(kept(), before);
 
   const renamed = importToReview(library, "inspired", SHORT_NOTES, "product", "--title", "Second Almanac");
-  command(library, "promote", renamed);
+  command(library, "promote", renamed, ...ACCEPT);
   assert.deepEqual(kept(), ["Second Almanac", "Second Almanac", ...before.slice(2)]);
 
   const jobs = () => withJobs(library, (db) => listJobs(db).length);

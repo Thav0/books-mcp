@@ -93,12 +93,13 @@ test("a job in review changed nothing in the live index, and its guard copy hold
   const before = { ...stateOf(indexOf(library)), rankings: rankings(library) };
   const job = newJob(library);
   const run = await review(library, job.id);
-  assert.deepEqual(run.stages.slice(-2), ["start index", "done index"]);
+  assert.deepEqual(run.stages.slice(-4), ["start index", "done index", "start guard", "done guard"]);
   assert.deepEqual({ ...stateOf(indexOf(library)), rankings: rankings(library) }, before);
   assert.equal(sourceRow(indexOf(library), "harbour-log"), undefined);
 
   const guard = guardOf(library, job.id);
-  assert.deepEqual(recordOf(library, job.id), { baseChangeId: before.changeId, chunks: 4 });
+  assert.deepEqual([recordOf(library, job.id).baseChangeId, recordOf(library, job.id).chunks], [before.changeId, 4]);
+  assert.match(recordOf(library, job.id).filesSha256, /^[0-9a-f]{64}$/);
   assert.notEqual(stateOf(guard).changeId, before.changeId);
   assert.deepEqual(
     stateOf(guard).counts,
@@ -158,7 +159,8 @@ test("on a library with no index the guard copy holds only the new source", asyn
   const guard = guardOf(library.dir, job.id);
   assert.deepEqual(stateOf(guard).counts, [4, 4, 4]);
   assert.equal(stateOf(guard).state, "current");
-  assert.deepEqual(recordOf(library.dir, job.id), { baseChangeId: null, chunks: 4 });
+  const record = recordOf(library.dir, job.id);
+  assert.deepEqual([record.baseChangeId, record.baseRows, record.chunks], [null, null, 4]);
   const count = (table: string) =>
     inspect(guard, (db) => (db.prepare(`select count(*) as n from ${table}`).get() as { n: number }).n);
   assert.deepEqual([count("shelves"), count("sources")], [1, 1]);
@@ -261,7 +263,7 @@ test("a job killed inside the load has a complete guard copy after a resume", as
   assert.equal(existsSync(jobFile(library, job.id, "index.json")), false);
 
   const run = await review(library, job.id);
-  assert.deepEqual(run.stages.slice(-3), ["skip embed", "start index", "done index"]);
+  assert.deepEqual(run.stages.slice(-5), ["skip embed", "start index", "done index", "start guard", "done guard"]);
   const guard = guardOf(library, job.id);
   assert.deepEqual(
     stateOf(guard).counts,

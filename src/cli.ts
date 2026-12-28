@@ -9,6 +9,7 @@ import { countChangedSourceLines } from "./mcp.ts";
 import { migrate } from "./migrate.ts";
 import { qualityFile } from "./pipeline/chunk.ts";
 import { dryRun } from "./pipeline/dry-run.ts";
+import { readGuardResult } from "./pipeline/guard.ts";
 import {
   acquireRunnerLock,
   assertJobSlug,
@@ -30,6 +31,11 @@ import {
 } from "./pipeline/promote.ts";
 import { startWorker, type WorkerLine } from "./pipeline/start.ts";
 import type { JobState } from "./pipeline/types.ts";
+import { evalCommand } from "./quality/eval.ts";
+import { experimentCommand } from "./quality/experiment.ts";
+import { guardCommand } from "./quality/guard-command.ts";
+import { formatGuard } from "./quality/guard.ts";
+import { questionsCommand } from "./quality/questions-command.ts";
 import { formatQualityReport, type QualityReport } from "./quality/report.ts";
 
 const USAGE = [
@@ -41,8 +47,21 @@ const USAGE = [
   "       node src/cli.ts jobs",
   "       node src/cli.ts jobs resume <id>",
   "       node src/cli.ts jobs cancel <id>",
-  "       node src/cli.ts promote <id>",
+  '       node src/cli.ts promote <id> [--accept "<note>"]',
   "       node src/cli.ts discard <id>",
+  "       node src/cli.ts guard <id>",
+  "       node src/cli.ts guard replay <before> <after> --shelf <shelf id>",
+  "       node src/cli.ts eval [--pin] [--trigger <text>]",
+  "       node src/cli.ts questions [list]",
+  '       node src/cli.ts questions add "<question>" --book <slug> [--heading <text>]',
+  "       node src/cli.ts questions proposed",
+  "       node src/cli.ts questions approve <number>",
+  "       node src/cli.ts questions reject <number>",
+  "       node src/cli.ts experiment run merge-small-chunks [--under <n>] [--only <slug>]...",
+  "       node src/cli.ts experiment list",
+  "       node src/cli.ts experiment show <id>",
+  "       node src/cli.ts experiment promote <id>",
+  "       node src/cli.ts experiment discard <id>",
 ].join("\n");
 
 // The states of a job that still holds its slug, and the states that a job can be resumed from.
@@ -132,8 +151,12 @@ async function followWorker(jobId: string, reportFile?: string): Promise<void> {
   });
   const { code, signal } = await done;
   if (end.state === "review") {
+    // What the guard measured comes first, because it decides what the promote below will say.
+    const guard = readGuardResult(jobDir(jobId));
+    if (guard) formatGuard(guard).forEach(log);
+    const accept = guard && guard.blocks + guard.warnings ? ' --accept "<why the findings are fine>"' : "";
     return log(
-      `job ${jobId} waits for review. Make it live with: node src/cli.ts promote ${jobId}. Throw it away with: node src/cli.ts discard ${jobId}`,
+      `job ${jobId} waits for review. Make it live with: node src/cli.ts promote ${jobId}${accept}. Throw it away with: node src/cli.ts discard ${jobId}`,
     );
   }
   // The worker ends with 2 when another worker holds the runner lock, and it did not touch this job. The
@@ -297,12 +320,14 @@ async function resumeCommand(id: string): Promise<void> {
   await followWorker(id);
 }
 
-async function promoteCommand(id: string): Promise<void> {
+async function promoteCommand(args: string[]): Promise<void> {
+  const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { accept: { type: "string" } } });
+  if (positionals.length !== 1) throw new Error('promote takes one job: node src/cli.ts promote <id> [--accept "<note>"]');
   // Asked before anything is opened, so a refusal leaves no file behind.
   assertPromoteAllowed();
   const db = openAppDatabase();
   try {
-    await promoteJob(db, id, log);
+    await promoteJob(db, positionals[0]!, log, { accept: values.accept });
   } finally {
     db.close();
   }
@@ -357,10 +382,18 @@ async function main([command, ...args]: string[]): Promise<void> {
       await resumeCommand(args[1]!);
     } else if (command === "jobs" && args[0] === "cancel" && args.length === 2) {
       cancelCommand(args[1]!);
-    } else if (command === "promote" && args.length === 1) {
-      await promoteCommand(args[0]!);
+    } else if (command === "promote") {
+      await promoteCommand(args);
     } else if (command === "discard" && args.length === 1) {
       discardCommand(args[0]!);
+    } else if (command === "questions") {
+      await questionsCommand(args, log);
+    } else if (command === "eval") {
+      await evalCommand(args, log);
+    } else if (command === "guard") {
+      guardCommand(args, log);
+    } else if (command === "experiment") {
+      await experimentCommand(args, log);
     } else {
       console.error(USAGE);
       if (command === "restore" && args.length === 0) printBackups();

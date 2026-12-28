@@ -8,11 +8,12 @@ import { convertStage } from "./convert.ts";
 import { detectStage } from "./detect.ts";
 import { embedStage } from "./embed.ts";
 import { removeTempFiles } from "./files.ts";
+import { guardStage } from "./guard.ts";
 import { indexStage } from "./index.ts";
 import { addEvent, finishJob, getJob, isCancelRequested, jobDir, setStage } from "./jobs.ts";
 import type { JobState, Progress, Stage, StageContext, StageName } from "./types.ts";
 
-export const STAGES: Stage[] = [detectStage, convertStage, chunkStage, embedStage, indexStage];
+export const STAGES: Stage[] = [detectStage, convertStage, chunkStage, embedStage, indexStage, guardStage];
 
 export type StageStatus = "start" | "skip" | "done";
 export type RunHooks = {

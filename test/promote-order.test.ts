@@ -2,6 +2,7 @@
 // one job may touch of another, and who is refused before anything is written. All text is invented.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test, type TestContext } from "node:test";
@@ -126,20 +127,18 @@ test("throwing one job away leaves the other jobs whole", async (t) => {
   assertListed(library, second, "done", "live");
 });
 
-test("promoteJob refuses a library without the marker, and an index that is a link", async (t) => {
+test("promoteJob asks for no marker once the guard has measured the job, and refuses an index that is a link", async (t) => {
   const library = await copyOf(t, template.dir);
-  const indexNow = () => ({
-    changeId: stateOf(indexOf(library)).changeId,
-    chunks: inspect(indexOf(library), (db) => db.prepare("select * from chunks order by id").all()),
-  });
-  const old = indexNow();
 
-  const direct = spawnSync(process.execPath, [WITHOUT_MARKER, first], { encoding: "utf8", env: envOf(library) });
-  assert.equal(direct.status, 1, direct.stdout + direct.stderr);
-  assert.match(direct.stderr, /promote is not open for a real library yet/);
+  // The library loses its marker, as a library of real books has none. The guard result of the job is of
+  // this state of the index, so nothing is embedded and the source goes live.
+  const direct = spawnSync(process.execPath, [WITHOUT_MARKER, second], { encoding: "utf8", env: envOf(library) });
+  assert.equal(direct.status, 0, direct.stdout + direct.stderr);
+  assert.match(direct.stdout, /^guard: 0 blocks, 0 warnings, /m);
   assert.equal(existsSync(join(library, ".fixture-library")), false);
   writeFileSync(join(library, ".fixture-library"), "");
-  assert.deepStrictEqual(indexNow(), old);
+  assert.equal(bookRows(indexOf(library), "quarry-log"), 3);
+  assert.equal(jobOf(library, second).state, "done");
   assert.equal(jobOf(library, first).state, "review");
 
   const elsewhere = await makeTempLibrary();
@@ -167,4 +166,23 @@ test("promoteJob refuses a library without the marker, and an index that is a li
   assert.equal(dangling.status, 1, dangling.stdout);
   assert.match(dangling.stderr, /books\.sqlite is a link, so promote stays closed/);
   assert.equal(existsSync(target), false);
+});
+
+test("the promote of an experiment refuses a chunk folder that is a link", async (t) => {
+  const library = await copyOf(t, template.dir);
+  const elsewhere = await makeTempLibrary();
+  t.after(elsewhere.remove);
+  const target = join(elsewhere.dir, "chunks");
+  renameSync(join(library, "chunks"), target);
+  try {
+    symlinkSync(target, join(library, "chunks"), "dir");
+  } catch (error) {
+    // Windows lets only some accounts make a link.
+    if ((error as NodeJS.ErrnoException).code !== "EPERM") throw error;
+    return t.diagnostic("this account cannot make a link, so the link was not checked");
+  }
+  // Asked before the experiment is even looked for, because its promote would replace files in that folder.
+  const result = cli(library, "experiment", "promote", randomUUID());
+  assert.equal(result.status, 1, result.stdout);
+  assert.match(result.stderr, /chunks is a link, so promote stays closed and nothing was changed\n$/);
 });
