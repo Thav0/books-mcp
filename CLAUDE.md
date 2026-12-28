@@ -36,8 +36,13 @@ node src/cli.ts import <file> --shelf <id> [--dry-run]   # a job up to review, o
 node src/cli.ts jobs                  # every job, and whether it is live
 node src/cli.ts jobs resume <id>
 node src/cli.ts jobs cancel <id>
-node src/cli.ts promote <id>          # only on a test library until the guard exists
+node src/cli.ts guard <id>            # what the guard found for a job that waits in review
+node src/cli.ts promote <id> [--accept "<note>"]   # stops on a block or a warning of the guard until the owner accepts it
 node src/cli.ts discard <id>
+node src/cli.ts eval [--pin]          # the eval with hit@1, MRR@5 and verdicts, stored in data/db/app.sqlite
+node src/cli.ts questions             # golden questions: list, add, proposed, approve, reject
+node src/cli.ts guard replay <before> <after> --shelf <id>   # the guard rules on two saved snapshots
+node src/cli.ts experiment run merge-small-chunks   # a chunking change on a copy, then list, show, promote, discard
 node src/ingest/chunk.ts [slug]
 node src/ingest/embed.ts [slug]       # step 3a
 node src/query.ts "question" [shelf or book]   # shelf: product, posthog, system-design, grokking, typescript, ai, inventory-pricing
