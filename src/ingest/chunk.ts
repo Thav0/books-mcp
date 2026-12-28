@@ -136,6 +136,11 @@ export async function chunkMarkdown(markdown: string, book: string): Promise<Chu
   return chunks;
 }
 
+// The chunk file, one chunk on each line.
+export function toJsonl(chunks: Chunk[]): string {
+  return chunks.map((c) => JSON.stringify(c)).join("\n") + "\n";
+}
+
 async function main(onlySlug?: string): Promise<void> {
   await mkdir(DATA_CHUNKS, { recursive: true });
   const books = (await listBooks()).filter((b) => !onlySlug || b.slug === onlySlug);
@@ -144,7 +149,7 @@ async function main(onlySlug?: string): Promise<void> {
   for (const book of books) {
     const chunks = await chunkMarkdown(await readFile(book.path, "utf8"), book.slug);
     const outputPath = resolve(DATA_CHUNKS, `${book.slug}.jsonl`);
-    await writeFile(outputPath, chunks.map((c) => JSON.stringify(c)).join("\n") + "\n");
+    await writeFile(outputPath, toJsonl(chunks));
 
     const tokens = chunks.map((c) => c.tokens);
     const avg = Math.round(tokens.reduce((a, b) => a + b, 0) / tokens.length);

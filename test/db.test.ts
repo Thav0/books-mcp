@@ -421,7 +421,7 @@ test("a live index that another process is writing is not replaced, and the erro
   assert.deepStrictEqual(countsOf(writer), full);
 });
 
-test("the app database brings its folder and the call log", (t) => {
+test("the app database brings its folder, the call log and the job tables", (t) => {
   const file = join(newFolder(), "db", "app.sqlite");
   const first = openAppDatabase(file);
   first.exec("insert into mcp_calls (at, tool, hits, ms) values ('2026-01-01T00:00:00Z', 'search_x', 1, 2.5)");
@@ -436,6 +436,6 @@ test("the app database brings its folder and the call log", (t) => {
   );
   assert.deepStrictEqual(
     (again.prepare("select name from sqlite_master where type = 'table'").all() as { name: string }[]).map((r) => r.name),
-    ["mcp_calls"],
+    ["mcp_calls", "jobs", "job_events"],
   );
 });

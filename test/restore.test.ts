@@ -176,7 +176,7 @@ test("a restore that is refused changes nothing", async (t) => {
   // The tmp folder is shared, so a file of the owner whose name only starts the same way must stay.
   const left = "restore-00000000-0000-4000-8000-000000000000.sqlite";
   const owners = "restore-notes.txt";
-  mkdirSync(join(library, "tmp"));
+  mkdirSync(join(library, "tmp"), { recursive: true });
   writeFileSync(join(library, "tmp", left), "left");
   writeFileSync(join(library, "tmp", owners), "kept");
   const holder = await holdFile(t, "lock", join(library, "db", "writer.lock"));
