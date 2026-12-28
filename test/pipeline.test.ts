@@ -47,6 +47,8 @@ const ALL_STAGES = [
   "done embed",
   "start index",
   "done index",
+  "start guard",
+  "done guard",
 ];
 
 // The dropped files live in a folder of their own, outside every folder that the pipeline knows.
@@ -135,6 +137,7 @@ test("a Markdown file runs to review in its job folder and touches nothing else"
   assert.deepEqual(filesOf(job.id), [
     "convert.json",
     "detect.json",
+    "guard.json",
     "harbour-log.f32",
     "harbour-log.ids",
     "harbour-log.jsonl",
@@ -176,7 +179,7 @@ test("a Markdown file runs to review in its job folder and touches nothing else"
 
   assert.deepEqual(oldFolders(), before);
   const { state, stage, error } = getJob(db, job.id)!;
-  assert.deepEqual({ state, stage, error }, { state: "review", stage: "index", error: null });
+  assert.deepEqual({ state, stage, error }, { state: "review", stage: "guard", error: null });
   assert.deepEqual(
     eventsOf(job.id),
     ALL_STAGES.map((line) => ({ kind: line.split(" ")[0], stage: line.split(" ")[1] })),
@@ -218,6 +221,7 @@ test(
     assert.deepEqual(filesOf(job.id), [
       "convert.json",
       "detect.json",
+      "guard.json",
       "harbour-book.f32",
       "harbour-book.ids",
       "harbour-book.jsonl",
@@ -300,9 +304,9 @@ for (const [point, finished] of [
 
     assert.deepEqual(filesOf(job.id), filesOf(clean.id));
     for (const name of filesOf(clean.id)) {
-      // source.json names its job, and that is the only difference that two runs may have.
-      const expected = readJobFile(clean.id, name).toString("utf8").replace(clean.id, job.id);
-      assert.equal(readJobFile(job.id, name).toString("utf8"), expected, name);
+      // source.json names its job, and guard.json says when it was made and how long it took. Nothing else may differ.
+      const textOf = (id: string) => readJobFile(id, name).toString("utf8").replace(/"(at|ms)": [^,\n]+/g, '"$1": 0');
+      assert.equal(textOf(job.id), textOf(clean.id).replace(clean.id, job.id), name);
     }
   });
 }

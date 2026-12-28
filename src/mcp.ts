@@ -5,6 +5,7 @@ import { McpServer, type CallToolResult, type RegisteredTool } from "@modelconte
 import * as z from "zod/v4";
 import { booksOf, NewerSchemaError, readCatalog, shelfOf, type Catalog, type Shelf } from "./catalog.ts";
 import { changeIdOf, indexExists, indexState, openAppDatabase, openDatabase, type Db } from "./db.ts";
+import { proposeQuestion, QuestionRefused } from "./quality/golden.ts";
 import { searchHybrid, type Hit } from "./search.ts";
 import { readSettings } from "./settings.ts";
 
@@ -14,6 +15,10 @@ const EMPTY_INSTRUCTIONS =
   "A local library of books and courses. It is empty: no source has been imported yet. Call list_library to check again.";
 const LIST_DESCRIPTION =
   "List the sources of this local library, one line each with its slug, title, shelf and search tool. Use it to find the slug to pass as `book`, or to see what the library holds.";
+const PROPOSE_DESCRIPTION =
+  "Propose a question that a source of this library should answer, to measure its search later. The owner decides whether it is kept. This changes nothing in the library.";
+const PROPOSED = "Proposed. The question waits until the owner approves or rejects it. Nothing in the library changed.";
+const NOT_SAVED = "the proposal could not be saved. The owner has to look at the library.";
 
 // A client cuts instructions above this length, and the shelves at the end are then never seen.
 const INSTRUCTIONS_LIMIT = 4096;
@@ -194,6 +199,8 @@ export function createLibraryServer(): McpServer {
   let problem: Error | null = null;
   const searchTools = new Map<string, RegisteredTool>();
   let listTool: RegisteredTool | null = null;
+  // Only there while the settings ask for it.
+  let proposeTool: RegisteredTool | null = null;
 
   // A library of a newer version is not searched. Any other failure keeps the catalog that was read before.
   const refusal = (): string | null =>
@@ -241,9 +248,40 @@ export function createLibraryServer(): McpServer {
       },
     );
 
+  // It writes one row of the app database. The index and the question file stay as they are.
+  const registerPropose = (to: McpServer) =>
+    to.registerTool(
+      "propose_golden_question",
+      {
+        description: PROPOSE_DESCRIPTION,
+        inputSchema: z.object({
+          question: z.string().trim().min(5).max(300).describe("A question that the source answers, on one line"),
+          book: z.string().describe("The slug of the source, as list_library gives it"),
+          heading: z.string().trim().max(200).optional().describe("The chapter or section heading that answers it"),
+          note: z.string().trim().max(300).optional().describe("Why the question is worth keeping"),
+        }),
+      },
+      async (input) => {
+        const reason = refusal();
+        if (reason) return errorResult(reason);
+        let proposals: Db | null = null;
+        try {
+          proposals = openAppDatabase();
+          const clientName = to.server.getClientVersion()?.name ?? null;
+          proposeQuestion(proposals, { ...input, clientName }, catalog);
+          return textResult(PROPOSED);
+        } catch (error) {
+          // Any other failure can name a file of the library, so its message is not passed on.
+          return errorResult(error instanceof QuestionRefused ? error.message : NOT_SAVED);
+        } finally {
+          proposals?.close();
+        }
+      },
+    );
+
   // The server lists tools in the order of their registration. So a tool stays only while it stands where the
-  // catalog puts its shelf, the others are registered again, and list_library comes back as the last one.
-  const applyTools = (to: McpServer) => {
+  // catalog puts its shelf, the others are registered again, and list_library comes back behind the shelves.
+  const applyShelfTools = (to: McpServer) => {
     const { shelves } = catalog;
     const names = [...searchTools.keys()];
     let kept = 0;
@@ -259,8 +297,21 @@ export function createLibraryServer(): McpServer {
     const added = shelves.slice(kept);
     if (listTool && !added.length) return;
     listTool?.remove();
+    // The last tool is registered again too, so it stays behind the new ones.
+    proposeTool?.remove();
+    proposeTool = null;
     for (const shelf of added) searchTools.set(shelf.toolName, registerSearch(to, shelf));
     listTool = registerList(to);
+  };
+
+  const applyTools = (to: McpServer) => {
+    applyShelfTools(to);
+    if (!readSettings().proposeQuestions) {
+      proposeTool?.remove();
+      proposeTool = null;
+    } else {
+      proposeTool ??= registerPropose(to);
+    }
   };
 
   // It never throws: it runs on a timer, and a failure there would end the process.

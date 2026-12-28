@@ -1,6 +1,7 @@
-// Calls promoteJob itself, not through src/cli.ts, on a library that loses its marker after this process
-// started. The command asks for the marker on its own, so only a direct call shows what the function does.
-// BOOKS_MCP_HOME names the fixture library, and the one argument is the job id.
+// Calls promoteJob on a library that loses its marker after this process started, which is how a library
+// of real books looks to it. The fake embedder refuses such a library, so this only works for a job whose
+// guard result needs no new measuring. BOOKS_MCP_HOME names the fixture library, and the one argument is
+// the job id.
 import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { openAppDatabase } from "../../src/db.ts";

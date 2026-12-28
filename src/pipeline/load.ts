@@ -32,6 +32,18 @@ function assertProfileOfIndex(db: Db, profile: VectorProfile): void {
   throw new VectorProfileMismatch(`the vectors do not fit this index: ${list.join(", ")}`);
 }
 
+// One hash over the files of a source that a load reads. The guard copy and the guard result of a job are
+// about exactly these bytes, so both are made again when a resume or a hand has changed one of the files.
+export function sourceFilesSha256(slug: string, dir: string): string {
+  const hash = createHash("sha256");
+  for (const extension of ["jsonl", "ids", "f32", "profile.json"]) {
+    const file = join(dir, `${slug}.${extension}`);
+    hash.update(`${extension}\n`);
+    if (existsSync(file)) hash.update(readFileSync(file));
+  }
+  return hash.digest("hex");
+}
+
 // The chunks and their vectors, checked against each other, so that a half made folder is never loaded.
 function readChunksAndVectors(db: Db, slug: string, dir: string) {
   const profile = readVectorProfile(dir, slug);

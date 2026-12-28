@@ -4,10 +4,10 @@ import { readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { LIBRARY } from "./paths.ts";
 
-export type Settings = { wrapPassages: boolean; callLog: boolean };
+export type Settings = { wrapPassages: boolean; callLog: boolean; proposeQuestions: boolean };
 
 const SETTINGS_PATH = resolve(LIBRARY, "settings.json");
-const DEFAULTS: Settings = { wrapPassages: true, callLog: true };
+const DEFAULTS: Settings = { wrapPassages: true, callLog: true, proposeQuestions: false };
 
 let cached: { mtimeMs: number; settings: Settings } | null = null;
 
@@ -17,7 +17,7 @@ function parse(text: string): Settings {
     const value = raw?.[key];
     return typeof value === "boolean" ? value : DEFAULTS[key];
   };
-  return { wrapPassages: flag("wrapPassages"), callLog: flag("callLog") };
+  return { wrapPassages: flag("wrapPassages"), callLog: flag("callLog"), proposeQuestions: flag("proposeQuestions") };
 }
 
 export function readSettings(): Settings {

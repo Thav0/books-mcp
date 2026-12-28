@@ -16,6 +16,8 @@ export const guardOf = (library: string, id: string) => join(library, "tmp", `gu
 export const recordOf = (library: string, id: string) =>
   JSON.parse(readFileSync(join(library, "jobs", id, "index.json"), "utf8")) as {
     baseChangeId: string | null;
+    baseRows: string | null;
+    filesSha256: string;
     chunks: number;
   };
 
