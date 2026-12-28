@@ -4,8 +4,16 @@ import { FIXTURE_MARKER, isFixtureLibrary, LIBRARY } from "./paths.ts";
 export const MODEL = "nomic-ai/nomic-embed-text-v1.5";
 export const DIMENSIONS = 768;
 
+const DTYPE = "q8";
+const DOC_PREFIX = "search_document: ";
+const QUERY_PREFIX = "search_query: ";
+
+// What an index has to record about its vectors, so it never gets a query vector from another model.
+export type EmbedProfile = { model: string; dtype: string; dims: number; docPrefix: string; queryPrefix: string };
+
 export type Embedder = {
   readonly name: string;
+  readonly profile: EmbedProfile;
   embedDocuments(texts: string[]): Promise<Float32Array[]>;
   embedQuery(text: string): Promise<Float32Array>;
 };
@@ -16,7 +24,7 @@ let extractor: FeatureExtractionPipeline | null = null;
 async function load(): Promise<FeatureExtractionPipeline> {
   if (!extractor) {
     const { pipeline } = await import("@huggingface/transformers");
-    extractor = await pipeline("feature-extraction", MODEL, { dtype: "q8" });
+    extractor = await pipeline("feature-extraction", MODEL, { dtype: DTYPE });
   }
   return extractor;
 }
@@ -30,9 +38,10 @@ async function embed(texts: string[]): Promise<Float32Array[]> {
 
 const real: Embedder = {
   name: MODEL,
-  embedDocuments: (texts) => embed(texts.map((text) => `search_document: ${text}`)),
+  profile: { model: MODEL, dtype: DTYPE, dims: DIMENSIONS, docPrefix: DOC_PREFIX, queryPrefix: QUERY_PREFIX },
+  embedDocuments: (texts) => embed(texts.map((text) => `${DOC_PREFIX}${text}`)),
   async embedQuery(text) {
-    const [vector] = await embed([`search_query: ${text}`]);
+    const [vector] = await embed([`${QUERY_PREFIX}${text}`]);
     return vector!;
   },
 };
@@ -63,6 +72,7 @@ function assertFixtureLibrary(): void {
 
 const fake: Embedder = {
   name: "fake",
+  profile: { model: "fake-hash", dtype: "none", dims: DIMENSIONS, docPrefix: "", queryPrefix: "" },
   async embedDocuments(texts) {
     assertFixtureLibrary();
     return texts.map(fakeVector);
@@ -74,7 +84,8 @@ const fake: Embedder = {
 };
 
 export function getEmbedder(): Embedder {
-  const choice = process.env.BOOKS_MCP_EMBEDDER ?? "real";
+  // An empty value counts as not set, as for the library folder.
+  const choice = process.env.BOOKS_MCP_EMBEDDER || "real";
   if (choice === "real") return real;
   if (choice === "fake") return fake;
   throw new Error(`BOOKS_MCP_EMBEDDER must be "real" or "fake", not "${choice}"`);

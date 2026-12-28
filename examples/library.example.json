@@ -1,0 +1,355 @@
+{
+  "shelves": [
+    {
+      "id": "product",
+      "tool_name": "search_product_knowledge",
+      "title": "Product",
+      "description": "Search a local library of product engineering books. Returns the most relevant passages with book, chapter path and, for audio sources, a timestamp. Use it whenever a question touches product discovery, prioritisation, shaping work, outcomes, metrics or product management practice.",
+      "guarded": true,
+      "sources": [
+        {
+          "slug": "shape-up",
+          "title": "Shape Up, Ryan Singer",
+          "short_title": "Shape Up",
+          "kind": "book",
+          "local_only": false,
+          "licence_note": null
+        },
+        {
+          "slug": "inspired",
+          "title": "Inspired, Marty Cagan",
+          "short_title": "Inspired",
+          "kind": "book",
+          "local_only": false,
+          "licence_note": null
+        },
+        {
+          "slug": "escaping-the-build-trap",
+          "title": "Escaping the Build Trap, Melissa Perri",
+          "short_title": "Escaping the Build Trap",
+          "kind": "book",
+          "local_only": false,
+          "licence_note": null
+        },
+        {
+          "slug": "continuous-discovery-habits",
+          "title": "Continuous Discovery Habits, Teresa Torres",
+          "short_title": "Continuous Discovery Habits",
+          "kind": "book",
+          "local_only": false,
+          "licence_note": null
+        },
+        {
+          "slug": "lean-analytics",
+          "title": "Lean Analytics, Alistair Croll and Benjamin Yoskovitz (audiobook transcript)",
+          "short_title": "Lean Analytics (audiobook transcript)",
+          "kind": "transcript",
+          "local_only": false,
+          "licence_note": null
+        }
+      ]
+    },
+    {
+      "id": "posthog",
+      "tool_name": "search_posthog_knowledge",
+      "title": "PostHog",
+      "description": "Search PostHog's docs and product engineering articles. Returns the most relevant passages with page and section path. Use it whenever a question touches how to measure a product (capturing events, identifying users, trends, funnels, retention, paths, lifecycle, stickiness, cohorts, dashboards), experiments and A/B testing (metrics, sample size, running time, Bayesian and frequentist statistics, CUPED, holdouts, guardrail metrics), feature flags and phased rollouts, or product engineering practice as PostHog writes about it (deciding what to build, personas, user interviews, activation, retention, product-market fit, growth, pricing, building AI features, what a product engineer does).",
+      "guarded": false,
+      "sources": [
+        {
+          "slug": "posthog-docs",
+          "title": "PostHog docs: product analytics (events, identify, trends, funnels, retention, paths, lifecycle, stickiness, cohorts, dashboards), experiments (metrics, sample size, Bayesian and frequentist statistics, CUPED, holdouts) and feature flags (rollouts, testing) (54 pages, fetched 2026-11-15 from github.com/PostHog/posthog.com)",
+          "short_title": "PostHog docs",
+          "kind": "web",
+          "local_only": false,
+          "licence_note": null
+        },
+        {
+          "slug": "posthog-product-engineers",
+          "title": "PostHog's product engineering articles: 35 Product Engineers essays (metrics, A/B testing, personas, user interviews, activation, retention, growth), 6 pages on what a product engineer is, and 36 Product for Engineers newsletter posts (77 pages, fetched 2026-11-15 from github.com/PostHog/posthog.com)",
+          "short_title": "PostHog product engineering articles",
+          "kind": "web",
+          "local_only": false,
+          "licence_note": null
+        }
+      ]
+    },
+    {
+      "id": "system-design",
+      "tool_name": "search_system_design_knowledge",
+      "title": "System design",
+      "description": "Search a local library of system design and software architecture books. Returns the most relevant passages with book and chapter path. Use it whenever a question touches distributed systems, databases, replication, partitioning, transactions, caching, messaging, stream processing, architecture styles and trade-offs, or system design interview problems.",
+      "guarded": true,
+      "sources": [
+        {
+          "slug": "system-design-interview",
+          "title": "System Design Interview, Alex Xu",
+          "short_title": "System Design Interview",
+          "kind": "book",
+          "local_only": false,
+          "licence_note": null
+        },
+        {
+          "slug": "designing-data-intensive-applications",
+          "title": "Designing Data-Intensive Applications, Martin Kleppmann",
+          "short_title": "Designing Data-Intensive Applications",
+          "kind": "book",
+          "local_only": false,
+          "licence_note": null
+        },
+        {
+          "slug": "software-architecture-the-hard-parts",
+          "title": "Software Architecture: The Hard Parts, Neal Ford, Mark Richards, Pramod Sadalage, Zhamak Dehghani",
+          "short_title": "Software Architecture: The Hard Parts",
+          "kind": "book",
+          "local_only": false,
+          "licence_note": null
+        },
+        {
+          "slug": "fundamentals-of-software-architecture",
+          "title": "Fundamentals of Software Architecture, Mark Richards and Neal Ford",
+          "short_title": "Fundamentals of Software Architecture",
+          "kind": "book",
+          "local_only": false,
+          "licence_note": null
+        },
+        {
+          "slug": "building-evolutionary-architectures",
+          "title": "Building Evolutionary Architectures, Neal Ford, Rebecca Parsons, Patrick Kua",
+          "short_title": "Building Evolutionary Architectures",
+          "kind": "book",
+          "local_only": false,
+          "licence_note": null
+        }
+      ]
+    },
+    {
+      "id": "grokking",
+      "tool_name": "search_grokking_knowledge",
+      "title": "Grokking the System Design Interview",
+      "description": "Search the Grokking the System Design Interview course: the interview framework, back-of-the-envelope estimation, short glossary lessons (load balancing, caching, partitioning, indexes, CAP, consistent hashing, bloom filters, quorum, heartbeat), 'A versus B' trade-off lessons, and step by step designs of TinyURL, Pastebin, Instagram, Dropbox, Messenger, Twitter, YouTube, typeahead, API rate limiter, web crawler, news feed, Yelp, Uber and Ticketmaster. Returns the most relevant passages with course section, lesson and heading path. Use it for system design interview questions and when asked how this course approaches a design problem.",
+      "guarded": false,
+      "sources": [
+        {
+          "slug": "grokking-system-design-interview",
+          "title": "Grokking the System Design Interview, DesignGurus course (65 lessons)",
+          "short_title": "Grokking the System Design Interview",
+          "kind": "course",
+          "local_only": false,
+          "licence_note": null
+        }
+      ]
+    },
+    {
+      "id": "typescript",
+      "tool_name": "search_typescript_knowledge",
+      "title": "JavaScript and TypeScript",
+      "description": "Search a local library of JavaScript and TypeScript engineering books, courses and official web docs (web.dev, MDN, Chrome for Developers, react.dev, OWASP), backend (Node.js) and frontend (React, web performance, the browser rendering pipeline, frontend architecture and frontend system design). Returns the most relevant passages with book, lesson or page path. Use it whenever a question touches Node.js internals and patterns (event loop, modules, callbacks, promises, async/await, streams, design patterns, scaling and messaging in Node.js), Node.js in production (project structure, error handling and logging, graceful shutdown, security, testing, API design, databases, performance, Docker and CI tooling), React internals and patterns (re-renders, composition with elements and render props, memoization with useMemo, useCallback and React.memo, reconciliation and keys, Context, refs, closures, useLayoutEffect, portals, data fetching and race conditions, error boundaries), web performance (Core Web Vitals such as LCP, CLS and INP, initial load, client-side versus server-side rendering, hydration, bundle size, lazy loading and Suspense, React Server Components, interaction performance, the React Compiler, transitions with useTransition and useDeferredValue, React Performance Tracks, field data and the Long Animation Frames API, the browser rendering pipeline with the event loop, frames, layout, paint and composite and layout thrashing, Web Workers and transferable objects, virtualization of long lists and content-visibility, memory leaks and DevTools profiling, fonts and image performance, scroll anchoring and the Intersection Observer API, client storage with IndexedDB and storage quotas, prerendering), frontend system design (the CCDAO framework, designing a typeahead or a feed list, data modeling and normalization, pagination, request cancellation, debouncing and throttling, caching and HTTP caching, optimistic updates, real-time updates with polling, server-sent events or WebSockets, frontend security such as XSS prevention and output encoding, CSRF, CSP and sanitizing input, accessibility, performance monitoring and budgets) or frontend architecture at scale (design systems and pattern libraries, CSS architecture, modularity and code-splitting, state management, internationalization, organizing code, A/B testing and feature flags, frontend testing, tooling, technical migrations, TypeScript, and micro-frontends with Module Federation, Next.js multi-zones, composition, routing, BFF and API gateway patterns and migrating from a monolith).",
+      "guarded": true,
+      "sources": [
+        {
+          "slug": "nodejs-design-patterns",
+          "title": "Node.js Design Patterns, 3rd edition, Mario Casciaro and Luciano Mammino (2020)",
+          "short_title": "Node.js Design Patterns",
+          "kind": "book",
+          "local_only": false,
+          "licence_note": null
+        },
+        {
+          "slug": "the-conscious-node",
+          "title": "The Conscious Node (2026), production Node.js practices",
+          "short_title": "The Conscious Node",
+          "kind": "book",
+          "local_only": false,
+          "licence_note": null
+        },
+        {
+          "slug": "frontend-architecture-for-design-systems",
+          "title": "Frontend Architecture for Design Systems, Micah Godbolt (a third-party chapter summary with quizzes, not the full book)",
+          "short_title": "Frontend Architecture for Design Systems (summary)",
+          "kind": "notes",
+          "local_only": false,
+          "licence_note": null
+        },
+        {
+          "slug": "advanced-react",
+          "title": "Advanced React: Deep Dives, Investigations, Performance Patterns and Techniques, Nadia Makarevich (2023)",
+          "short_title": "Advanced React",
+          "kind": "book",
+          "local_only": false,
+          "licence_note": null
+        },
+        {
+          "slug": "web-performance-fundamentals",
+          "title": "Web Performance Fundamentals: A Frontend Developer's Guide to Profile and Optimize React Web Apps, Nadia Makarevich (2025)",
+          "short_title": "Web Performance Fundamentals",
+          "kind": "book",
+          "local_only": false,
+          "licence_note": null
+        },
+        {
+          "slug": "building-large-scale-web-apps",
+          "title": "Building Large Scale Web Apps: A React Field Guide, Addy Osmani and Hassan Djirdeh (2024)",
+          "short_title": "Building Large Scale Web Apps",
+          "kind": "book",
+          "local_only": false,
+          "licence_note": null
+        },
+        {
+          "slug": "building-micro-frontends",
+          "title": "Building Micro-Frontends: Distributed Systems for the Frontend, 2nd edition, Luca Mezzalira (2025)",
+          "short_title": "Building Micro-Frontends",
+          "kind": "book",
+          "local_only": false,
+          "licence_note": null
+        },
+        {
+          "slug": "frontend-system-design-essentials",
+          "title": "Frontend System Design Essentials, Juntao Qiu, the course book (22 chapters and 2 case studies)",
+          "short_title": "Frontend System Design Essentials (book)",
+          "kind": "course",
+          "local_only": false,
+          "licence_note": null
+        },
+        {
+          "slug": "frontend-system-design-essentials-videos",
+          "title": "Frontend System Design Essentials, Juntao Qiu, the course videos (transcripts of 47 lessons)",
+          "short_title": "Frontend System Design Essentials (videos)",
+          "kind": "transcript",
+          "local_only": false,
+          "licence_note": null
+        },
+        {
+          "slug": "web-dev",
+          "title": "web.dev, Google: Core Web Vitals, rendering performance, long tasks, web workers, fonts and images (14 official web pages, CC BY 4.0, fetched 2026-11-14)",
+          "short_title": "web.dev pages",
+          "kind": "web",
+          "local_only": false,
+          "licence_note": "CC BY 4.0"
+        },
+        {
+          "slug": "mdn-web-docs",
+          "title": "MDN Web Docs, Mozilla: Web Workers, the JavaScript execution model and event loop, IndexedDB, storage quotas, the critical rendering path, Intersection Observer, scroll anchoring (8 web pages, CC BY-SA 2.5, fetched 2026-11-14)",
+          "short_title": "MDN Web Docs pages",
+          "kind": "web",
+          "local_only": false,
+          "licence_note": "CC BY-SA 2.5"
+        },
+        {
+          "slug": "chrome-for-developers",
+          "title": "Chrome for Developers, Google: the DevTools Performance panel reference, Long Animation Frames, memory problems, how a browser renders a page, prerendering (5 web pages, CC BY 4.0, fetched 2026-11-14)",
+          "short_title": "Chrome for Developers pages",
+          "kind": "web",
+          "local_only": false,
+          "licence_note": "CC BY 4.0"
+        },
+        {
+          "slug": "react-dev",
+          "title": "react.dev, the official React docs: React Compiler, useTransition, useDeferredValue, React Performance Tracks and the React 19.3 release post (5 web pages, CC BY 4.0, fetched 2026-11-14)",
+          "short_title": "react.dev pages",
+          "kind": "web",
+          "local_only": false,
+          "licence_note": "CC BY 4.0"
+        },
+        {
+          "slug": "owasp-cheat-sheets",
+          "title": "OWASP Cheat Sheet Series: Cross Site Scripting Prevention, Cross-Site Request Forgery Prevention, Content Security Policy (3 web pages, CC BY-SA 4.0, fetched 2026-11-14)",
+          "short_title": "OWASP Cheat Sheets",
+          "kind": "web",
+          "local_only": false,
+          "licence_note": "CC BY-SA 4.0"
+        },
+        {
+          "slug": "fem-frontend-system-design",
+          "title": "Frontend System Design Fundamentals, Evgenii Ray, Frontend Masters course slides (2024), slides and not a book, 8 sections, copyrighted, local use only",
+          "short_title": "Frontend System Design Fundamentals (slides)",
+          "kind": "course",
+          "local_only": true,
+          "licence_note": "copyrighted, local use only"
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "tool_name": "search_ai_knowledge",
+      "title": "AI",
+      "description": "Search a local library of AI and machine learning books and one course on AI evals (its reader, lectures, slides, guest talks and office hours). Returns the most relevant passages with book, chapter or lesson path. Use it whenever a question touches evaluating LLM applications and AI features (the evaluation lifecycle, error analysis and failure taxonomies, collaborative annotation and agreement between annotators, automated evaluators with code checks and LLM judges aligned with human labels, multi-turn conversations, RAG and agent evaluation, other architectures and data modalities, evals in CI/CD, interfaces for continuous human review, cost optimization, and evals in practice), building applications on foundation models and LLMs (evaluation methodology and AI as a judge, model selection and benchmarks, prompt engineering and prompt attacks, RAG and agents, finetuning and LoRA, dataset engineering, inference optimization, AI application architecture, guardrails and user feedback) or taking machine learning projects to deployment in a business (the BizML steps, the deployment goal and the prediction target, evaluation metrics such as lift and profit curves, data preparation, training, deployment and maintenance).",
+      "guarded": true,
+      "sources": [
+        {
+          "slug": "the-ai-playbook",
+          "title": "The AI Playbook: Mastering the Rare Art of Machine Learning Deployment, Eric Siegel (2024)",
+          "short_title": "The AI Playbook",
+          "kind": "book",
+          "local_only": false,
+          "licence_note": null
+        },
+        {
+          "slug": "ai-engineering",
+          "title": "AI Engineering: Building Applications with Foundation Models, Chip Huyen (2025)",
+          "short_title": "AI Engineering",
+          "kind": "book",
+          "local_only": false,
+          "licence_note": null
+        },
+        {
+          "slug": "ai-evals-course-reader",
+          "title": "AI Evals For Engineers & PMs, Hamel Husain and Shreya Shankar, Maven course (July-August 2025): the course reader, Application-Centric AI Evals for Engineers and Technical PMs (163 pages, 11 chapters), copyrighted, local use only",
+          "short_title": "AI Evals course: reader",
+          "kind": "course",
+          "local_only": true,
+          "licence_note": "copyrighted, local use only"
+        },
+        {
+          "slug": "ai-evals-course-lectures",
+          "title": "AI Evals For Engineers & PMs, Hamel Husain and Shreya Shankar, Maven course (July-August 2025): the 8 lectures as Whisper transcripts (lesson 3 partial), copyrighted, local use only",
+          "short_title": "AI Evals course: lectures",
+          "kind": "transcript",
+          "local_only": true,
+          "licence_note": "copyrighted, local use only"
+        },
+        {
+          "slug": "ai-evals-course-slides",
+          "title": "AI Evals For Engineers & PMs, Hamel Husain and Shreya Shankar, Maven course (July-August 2025): slides with speaker notes of 7 lectures (the lesson 7 deck is missing), copyrighted, local use only",
+          "short_title": "AI Evals course: slides",
+          "kind": "course",
+          "local_only": true,
+          "licence_note": "copyrighted, local use only"
+        },
+        {
+          "slug": "ai-evals-course-sessions",
+          "title": "AI Evals For Engineers & PMs, Hamel Husain and Shreya Shankar, Maven course (July-August 2025): 12 guest talks, 7 office hours and 10 tool workshop recordings (Braintrust, Phoenix, LangSmith) as Whisper transcripts, copyrighted, local use only",
+          "short_title": "AI Evals course: talks and workshops",
+          "kind": "transcript",
+          "local_only": true,
+          "licence_note": "copyrighted, local use only"
+        }
+      ]
+    },
+    {
+      "id": "inventory-pricing",
+      "tool_name": "search_inventory_pricing_knowledge",
+      "title": "Inventory and pricing",
+      "description": "Search a local library of inventory management and pricing books. Returns the most relevant passages with book and chapter path. Use it whenever a question touches inventory policies (reorder point, order-up-to level, economic order quantity, lead times and review periods), safety stocks, service levels and fill rate, stochastic demand, cost and service level optimization, multi-echelon inventory, the newsvendor model and inventory simulation in Python, or pricing and revenue optimization (price-response functions and price elasticity, estimating price response, price optimization and price differentiation, pricing with constrained supply, revenue management, capacity allocation, network management, overbooking, markdowns, customized pricing and behavioral economics).",
+      "guarded": false,
+      "sources": [
+        {
+          "slug": "inventory-optimization",
+          "title": "Inventory Optimization: Models and Simulations, Nicolas Vandeput (2020)",
+          "short_title": "Inventory Optimization",
+          "kind": "book",
+          "local_only": false,
+          "licence_note": null
+        },
+        {
+          "slug": "pricing-and-revenue-optimization",
+          "title": "Pricing and Revenue Optimization, 2nd edition, Robert L. Phillips (2021)",
+          "short_title": "Pricing and Revenue Optimization",
+          "kind": "book",
+          "local_only": false,
+          "licence_note": null
+        }
+      ]
+    }
+  ]
+}

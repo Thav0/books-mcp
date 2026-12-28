@@ -3,7 +3,7 @@
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 
-export type Message = { jsonrpc: "2.0"; id?: number; result?: unknown; error?: unknown };
+export type Message = { jsonrpc: "2.0"; id?: number; method?: string; result?: unknown; error?: unknown };
 
 export type Call = { name: string; arguments: Record<string, unknown> };
 export type Answered = Call & Pick<Message, "result" | "error">;
@@ -14,6 +14,7 @@ const EXIT_LIMIT_MS = 5_000;
 export function startServer(script: string, env: Record<string, string>) {
   const child = spawn(process.execPath, [script], { env: { ...process.env, ...env }, stdio: ["pipe", "pipe", "pipe"] });
   const waiting = new Map<number, { resolve: (message: Message) => void; reject: (error: Error) => void }>();
+  const notifications: Message[] = [];
   let stderr = "";
   let lastId = 0;
 
@@ -23,6 +24,7 @@ export function startServer(script: string, env: Record<string, string>) {
   child.stdin.on("error", () => {});
   createInterface({ input: child.stdout }).on("line", (line) => {
     const message = JSON.parse(line) as Message;
+    if (message.id === undefined) notifications.push(message);
     waiting.get(message.id!)?.resolve(message);
   });
   const closed = new Promise<number | null>((resolve) => {
@@ -61,6 +63,8 @@ export function startServer(script: string, env: Record<string, string>) {
   return {
     request,
     notify,
+    // What the server sent without being asked, in the order of arrival.
+    notifications,
 
     // Each labelled tool call with what the server answered. The request id is left out, because it
     // depends on how many requests came before.

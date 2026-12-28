@@ -219,7 +219,8 @@ export async function writeFixtureFiles(dir: string): Promise<void> {
   await writeMarker(dir);
   await mkdir(join(dir, "markdown"), { recursive: true });
   await mkdir(join(dir, "eval"), { recursive: true });
-  // embed.ts opens the database but does not create its folder, so the library has to bring it.
+  // The frozen copy of the embed script opens the database and does not create its folder, so the library
+  // has to bring it.
   await mkdir(join(dir, "db"), { recursive: true });
   for (const [i, slug] of FIXTURE_SOURCES.entries()) {
     await writeFile(join(dir, "markdown", `${slug}.md`), markdownOf(slug, i + 1));
@@ -230,8 +231,8 @@ export async function writeFixtureFiles(dir: string): Promise<void> {
 
 export type CommandOutput = { stdout: string; stderr: string };
 
-function runCommand(script: string, library: string): CommandOutput {
-  const result = spawnSync(process.execPath, [join(ROOT, script)], {
+function runCommand(script: string, library: string, ...args: string[]): CommandOutput {
+  const result = spawnSync(process.execPath, [join(ROOT, script), ...args], {
     encoding: "utf8",
     env: { ...process.env, BOOKS_MCP_HOME: library, BOOKS_MCP_EMBEDDER: "fake" },
   });
@@ -241,13 +242,20 @@ function runCommand(script: string, library: string): CommandOutput {
   return { stdout: result.stdout, stderr: result.stderr };
 }
 
-export async function buildFixtureLibrary(
-  dir: string,
-): Promise<{ dir: string; slugs: FixtureSource[]; chunk: CommandOutput; embed: CommandOutput }> {
+export type FixtureLibrary = { dir: string; slugs: FixtureSource[]; chunk: CommandOutput; embed: CommandOutput };
+
+// A library as the code before the catalog made it: the three old tables and no catalog.
+export async function buildLegacyLibrary(dir: string): Promise<FixtureLibrary> {
   await writeFixtureFiles(dir);
   const chunk = runCommand("src/ingest/chunk.ts", dir);
-  const embed = runCommand("src/ingest/embed.ts", dir);
+  const embed = runCommand("test/old-server/embed.ts", dir);
   return { dir, slugs: [...FIXTURE_SOURCES], chunk, embed };
+}
+
+// The same library after the migration.
+export async function buildFixtureLibrary(dir: string): Promise<FixtureLibrary & { migrate: CommandOutput }> {
+  const legacy = await buildLegacyLibrary(dir);
+  return { ...legacy, migrate: runCommand("src/cli.ts", dir, "migrate") };
 }
 
 export async function makeTempLibrary(): Promise<{ dir: string; remove: () => Promise<void> }> {
