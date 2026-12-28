@@ -3,7 +3,7 @@
 // the job away. The index decides what is live, and the job row only keeps the history.
 import { existsSync, lstatSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import { backupIndex, pruneBackups } from "../backup.ts";
+import { backupIndex, pruneBackups, rowsFingerprint } from "../backup.ts";
 import { exportCatalog } from "../catalog.ts";
 import {
   acquireWriterLock,
@@ -22,11 +22,13 @@ import {
 import { getEmbedder } from "../embedding.ts";
 import { failpoint } from "../failpoint.ts";
 import { UUID } from "../migrate.ts";
-import { FIXTURE_MARKER, isFixtureLibrary, LIBRARY } from "../paths.ts";
+import { LIBRARY } from "../paths.ts";
+import { findingKey, formatGuard, type GuardFinding, type GuardResult, type GuardRule } from "../quality/guard.ts";
 import { writeFileAtomic } from "./files.ts";
-import { guardCopyOf, removeGuardCopy, stageSource } from "./index.ts";
+import { guardJob, isGuardFresh, readGuardResult } from "./guard.ts";
+import { guardCopyOf, isStagedFrom, readStaged, removeGuardCopy, stageSource, type LiveState } from "./index.ts";
 import { finishJob, getJob, jobDir, listJobs, setJobError } from "./jobs.ts";
-import { loadSource, VectorProfileMismatch } from "./load.ts";
+import { loadSource, sourceFilesSha256, VectorProfileMismatch } from "./load.ts";
 import type { Job } from "./types.ts";
 
 const JOB_ID = new RegExp(`^${UUID}$`);
@@ -34,7 +36,15 @@ const JOB_ID = new RegExp(`^${UUID}$`);
 const PATIENT = { force: true, recursive: true, maxRetries: 10, retryDelay: 100 };
 
 type Log = (line: string) => void;
-type Staged = { baseChangeId: string | null; chunks: number };
+// `accept` is the note of the owner who read the findings of the guard and wants the source live anyway.
+export type PromoteOptions = { accept?: string };
+// One yes of the owner: the note, and the keys of the findings that the guard result held at that moment.
+export type Acceptance = { note: string; at: string; keys: string[] };
+
+// A row count that is off says that the copy does not hold the chunk file, and a vector list that changed
+// on another shelf says that the search itself is wrong. No note makes either of them right.
+const NEVER_ACCEPTED: GuardRule[] = ["row-count", "vector-changed"];
+const ACCEPTED_FILE = "accepted.json";
 
 // The id becomes part of two paths that are deleted, so it has to be an id that this code made.
 function jobOf(appDb: Db, jobId: string): Job {
@@ -44,17 +54,11 @@ function jobOf(appDb: Db, jobId: string): Job {
   return job;
 }
 
-// Until the guard checks an import before it goes live, only a test library can be changed this way.
-export function assertPromoteAllowed(): void {
-  if (!isFixtureLibrary()) {
-    throw new Error(
-      `promote is not open for a real library yet: it waits for the guard that checks an import before it goes live. ${LIBRARY} has no ${FIXTURE_MARKER} marker, so nothing was changed.`,
-    );
-  }
-  // A marker beside a link into another library would open that library: promote writes the index, a
-  // backup and the catalog file, and it removes old backups. The link itself is asked, and not where it
-  // leads, so one that leads nowhere yet is refused too.
-  for (const name of ["db", "db/books.sqlite", "backups", "tmp", "jobs", "catalog.json"]) {
+// A link inside the library could lead into another library, and promote writes the index, a backup and
+// the catalog file, and it removes old backups. The link itself is asked, and not where it leads, so one
+// that leads nowhere yet is refused too. `more` names what else the caller is going to write.
+export function assertPromoteAllowed(more: string[] = []): void {
+  for (const name of ["db", "db/books.sqlite", "backups", "tmp", "jobs", "catalog.json", ...more]) {
     if (lstatSync(join(LIBRARY, name), { throwIfNoEntry: false })?.isSymbolicLink()) {
       throw new Error(`${join(LIBRARY, name)} is a link, so promote stays closed and nothing was changed`);
     }
@@ -135,25 +139,21 @@ export function reconcileJobs(appDb: Db): void {
 }
 
 // What the live index is right now. The caller holds the writer lock, so it stays that way.
-function liveIndexNow(): { changeId: string | null; hasChunks: boolean } {
-  if (!indexExists()) return { changeId: null, hasChunks: false };
+function liveIndexNow(): LiveState & { hasChunks: boolean } {
+  if (!indexExists()) return { changeId: null, rows: null, hasChunks: false };
   const db = openDatabase();
   try {
     const state = indexState(db);
-    if (state === "empty") return { changeId: null, hasChunks: false };
+    if (state === "empty") return { changeId: null, rows: null, hasChunks: false };
     if (state === "legacy") {
       throw new Error(`the index at ${DB_PATH} was made before the catalog tables. Run: node src/cli.ts migrate`);
     }
     if (state === "newer") throw new Error(`the index at ${DB_PATH} was made by a newer version of this code`);
-    return { changeId: changeIdOf(db), hasChunks: db.prepare("select 1 from chunks limit 1").get() !== undefined };
+    const hasChunks = db.prepare("select 1 from chunks limit 1").get() !== undefined;
+    return { changeId: changeIdOf(db), rows: rowsFingerprint(db), hasChunks };
   } finally {
     db.close();
   }
-}
-
-function readStaged(dir: string): Staged | null {
-  const file = join(dir, "index.json");
-  return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as Staged) : null;
 }
 
 // The vectors of this job are of no use to this index, so the job goes back to the embed stage.
@@ -164,21 +164,97 @@ function sendBackToEmbed(appDb: Db, job: Job): never {
   finishJob(appDb, job.id, "interrupted", message);
   const dir = jobDir(job.id);
   // The profile goes first: without it no later run can take the old vectors for its own.
-  for (const name of [`${job.slug}.profile.json`, `${job.slug}.f32`, `${job.slug}.ids`, "index.json"]) {
+  // The guard result and the yes of the owner were about the old vectors, so they go too.
+  const gone = [`${job.slug}.profile.json`, `${job.slug}.f32`, `${job.slug}.ids`, "index.json", "guard.json", ACCEPTED_FILE];
+  for (const name of gone) {
     rmSync(join(dir, name), PATIENT);
   }
   removeGuardCopy(job.id);
   throw new Error(message);
 }
 
-async function promoteLocked(appDb: Db, job: Job, log: Log): Promise<void> {
+// Every yes that the owner gave to this job, the oldest first.
+export function readAcceptances(dir: string): Acceptance[] {
+  const file = join(dir, ACCEPTED_FILE);
+  if (!existsSync(file)) return [];
+  try {
+    const list = JSON.parse(readFileSync(file, "utf8")) as Acceptance[];
+    return Array.isArray(list) ? list : [];
+  } catch {
+    // A file that cannot be read accepts nothing.
+    return [];
+  }
+}
+
+const counted = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const canBeAccepted = (finding: GuardFinding) => finding.level !== "note" && !NEVER_ACCEPTED.includes(finding.rule);
+
+// The guard decides whether the job may go live. It measures again when the result on disk is about another
+// state of the index, of the files of the job or of the question files, and it stops the promote for every
+// block and every warning that the owner has not accepted. The caller holds the writer lock, and nothing
+// was written to the live index yet, so a stop leaves it as it was. It gives back the result that let the
+// job through.
+async function passGuard(
+  job: Job,
+  dir: string,
+  live: LiveState,
+  restaged: boolean,
+  options: PromoteOptions,
+  log: Log,
+): Promise<GuardResult> {
+  // What the owner could read before this call. A note accepts those findings and no others, so a finding
+  // that only the run below brings up is shown first.
+  const seen = readGuardResult(dir);
+  if (options.accept !== undefined) {
+    const note = options.accept.trim();
+    if (!note) throw new Error("--accept takes a note that says why the findings of the guard are fine");
+    const keys = [...new Set((seen?.findings ?? []).filter(canBeAccepted).map(findingKey))];
+    if (keys.length) {
+      const all = [...readAcceptances(dir), { note, at: new Date().toISOString(), keys }];
+      await writeFileAtomic(join(dir, ACCEPTED_FILE), `${JSON.stringify(all, null, 2)}\n`);
+    }
+  }
+
+  let guard = seen;
+  if (restaged || !guard || !isGuardFresh(guard, live, sourceFilesSha256(job.slug, dir))) {
+    guard = await guardJob(job, dir);
+    log("guard run again: the index or the question files have changed since it measured this job");
+  }
+
+  const accepted = new Set(readAcceptances(dir).flatMap((acceptance) => acceptance.keys));
+  const stops = guard.findings.filter((finding) => finding.level !== "note");
+  const open = stops.filter((finding) => !canBeAccepted(finding) || !accepted.has(findingKey(finding)));
+  if (!open.length) {
+    log(formatGuard(guard)[0]!);
+    if (stops.length) log(`guard: ${counted(stops.length, "finding")} accepted by the owner, so the promote goes on`);
+    return guard;
+  }
+
+  for (const line of formatGuard(guard)) log(line);
+  const count = (level: string) => open.filter((finding) => finding.level === level).length;
+  const found = `${counted(count("block"), "block")} and ${counted(count("warn"), "warning")}`;
+  if (open.some((finding) => !canBeAccepted(finding))) {
+    throw new Error(
+      `the guard found ${found} that stand in the way, and a ${NEVER_ACCEPTED.join(" or ")} block cannot be accepted with a note: it says that the copy or the search is wrong, and not the source. Nothing was promoted.`,
+    );
+  }
+  throw new Error(
+    `the guard found ${found} that are not accepted, so nothing was promoted. Read the lines above, then accept them with: node src/cli.ts promote ${job.id} --accept "<why they are fine>". Or throw the job away with: node src/cli.ts discard ${job.id}`,
+  );
+}
+
+async function promoteLocked(appDb: Db, job: Job, log: Log, options: PromoteOptions): Promise<void> {
   const dir = jobDir(job.id);
   const before = liveIndexNow();
 
-  // A guard copy made from another state of the index lacks what was promoted since, so what was checked
-  // on it is not what would go live. It is made again from the index of this moment.
-  const staged = readStaged(dir);
-  if (!staged || staged.baseChangeId !== before.changeId || !existsSync(guardCopyOf(job.id))) {
+  // A guard copy made from another state of the index lacks what was promoted since, and one made from
+  // other files of the job holds other rows than the load below writes. Either way, what was checked on it
+  // is not what would go live, so it is made again from the index and the files of this moment.
+  const restaged = !isStagedFrom(readStaged(dir), before, job.slug, dir) || !existsSync(guardCopyOf(job.id));
+  if (restaged) {
+    // Removed first, so that this file is only ever there beside a complete copy: a kill in the middle of
+    // the staging below must not leave a record that calls a half made copy complete.
+    rmSync(join(dir, "index.json"), PATIENT);
     try {
       const again = await stageSource(job, dir);
       await writeFileAtomic(join(dir, "index.json"), `${JSON.stringify(again, null, 2)}\n`);
@@ -186,8 +262,9 @@ async function promoteLocked(appDb: Db, job: Job, log: Log): Promise<void> {
       if (error instanceof VectorProfileMismatch) sendBackToEmbed(appDb, job);
       throw error;
     }
-    log("staged again: the index has changed since this job was staged");
+    log("staged again: the index or the files of this job have changed since it was staged");
   }
+  let guard = await passGuard(job, dir, before, restaged, options, log);
 
   // Nothing is written when the backup fails. An index without a chunk has nothing to go back to.
   if (before.hasChunks) {
@@ -195,6 +272,18 @@ async function promoteLocked(appDb: Db, job: Job, log: Log): Promise<void> {
     log(`backup ${reused ? "used again, the index has not changed" : "made"}: ${name}`);
   }
   failpoint("promote:after-backup");
+
+  // The guard and the backup take a while. What they were about is looked at once more here, as late as the
+  // load allows: a question that arrives after these lines is one that was added after the promote.
+  if (!isStagedFrom(readStaged(dir), liveIndexNow(), job.slug, dir)) {
+    throw new Error(
+      `the index or the files of job ${job.id} changed while its promote ran, so nothing was promoted. Run the promote again: it stages and measures again.`,
+    );
+  }
+  while (!isGuardFresh(guard, before, sourceFilesSha256(job.slug, dir))) {
+    // With no note: what this run brings up was never on screen, so only an earlier yes can cover it.
+    guard = await passGuard(job, dir, before, false, {}, log);
+  }
 
   const live = openDatabase();
   let loaded: { chunks: number; ms: number };
@@ -237,7 +326,7 @@ async function promoteLocked(appDb: Db, job: Job, log: Log): Promise<void> {
   log(`promoted: ${job.slug}, ${loaded.chunks} chunks, the index was locked for ${Math.round(loaded.ms)} ms`);
 }
 
-export async function promoteJob(appDb: Db, jobId: string, log: Log): Promise<void> {
+export async function promoteJob(appDb: Db, jobId: string, log: Log, options: PromoteOptions = {}): Promise<void> {
   assertPromoteAllowed();
   jobOf(appDb, jobId);
   const lock = await waitForWriterLock();
@@ -251,7 +340,7 @@ export async function promoteJob(appDb: Db, jobId: string, log: Log): Promise<vo
       throw new Error(`job ${jobId} is ${job.state}, and only a job that waits for review can be promoted`);
     }
     try {
-      await promoteLocked(appDb, job, log);
+      await promoteLocked(appDb, job, log, options);
     } catch (error) {
       // The job keeps the line, for whoever looks at it later. A job that was sent back has its own.
       const now = getJob(appDb, jobId);

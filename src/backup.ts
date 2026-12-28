@@ -56,8 +56,10 @@ function freeName(changeId: string): string {
   return name;
 }
 
-// The rows of an index in a few numbers, to tell whether a copy still holds what the index holds.
-function fingerprint(db: Db): string {
+// The rows of an index in a few numbers, to tell whether a copy still holds what the index holds. It is read
+// beside the change id wherever a later step asks whether the index is still the one it knew, because the
+// embed script of an older version writes without moving the change id.
+export function rowsFingerprint(db: Db): string {
   const sums = db
     .prepare("select coalesce(sum(tokens), 0) as tokens, coalesce(sum(length(text)), 0) as letters from chunks")
     .get() as { tokens: number; letters: number };
@@ -69,7 +71,7 @@ function fingerprintOf(file: string): string | null {
     // Opened writable, so that closing it leaves no WAL file beside the copy.
     const copy = openIndex(file);
     try {
-      return fingerprint(copy);
+      return rowsFingerprint(copy);
     } finally {
       copy.close();
     }
@@ -92,7 +94,7 @@ export async function backupIndex(): Promise<{ name: string; reused: boolean }> 
     if (state !== "legacy") {
       // The change id alone does not prove it: the embed script of an older version writes without moving
       // it. So a copy is used again only when it also holds the same rows.
-      const rows = fingerprint(live);
+      const rows = rowsFingerprint(live);
       const made = listBackups()
         .filter((file) => file.kind === "automatic" && file.name.includes(`-${changeId}`))
         .reverse()

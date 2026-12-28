@@ -16,7 +16,9 @@ const VECTOR_BYTES = DIMENSIONS * 4;
 const SAVE_MS = 250;
 
 export type VectorProfile = EmbedProfile & {
-  batch: "one" | "16"; // "16" for the old embed script, which embeds that many chunks in one call
+  // "16" for the old embed script, which embeds that many chunks in one call. "mixed" for an experiment
+  // that kept the vectors of the chunks it did not change and made the others one chunk a call.
+  batch: "one" | "16" | "mixed";
   device: "cpu";
   packageVersion: string;
   chunksSha256: string; // of <slug>.jsonl
