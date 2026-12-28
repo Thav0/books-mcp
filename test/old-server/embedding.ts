@@ -1,0 +1,103 @@
+// Frozen copy of the server from before the catalog moved into the index. Tests use it. Never edit it.
+import type { FeatureExtractionPipeline } from "@huggingface/transformers";
+import { FIXTURE_MARKER, isFixtureLibrary, LIBRARY } from "./paths.ts";
+
+export const MODEL = "nomic-ai/nomic-embed-text-v1.5";
+export const DIMENSIONS = 768;
+
+export type Embedder = {
+  readonly name: string;
+  embedDocuments(texts: string[]): Promise<Float32Array[]>;
+  embedQuery(text: string): Promise<Float32Array>;
+};
+
+let extractor: FeatureExtractionPipeline | null = null;
+
+// The model library is imported here and not at the top, so a process that uses the fake never loads it.
+async function load(): Promise<FeatureExtractionPipeline> {
+  if (!extractor) {
+    const { pipeline } = await import("@huggingface/transformers");
+    extractor = await pipeline("feature-extraction", MODEL, { dtype: "q8" });
+  }
+  return extractor;
+}
+
+async function embed(texts: string[]): Promise<Float32Array[]> {
+  const model = await load();
+  const output = await model(texts, { pooling: "mean", normalize: true });
+  const data = output.data as Float32Array;
+  return texts.map((_, i) => data.slice(i * DIMENSIONS, (i + 1) * DIMENSIONS));
+}
+
+const real: Embedder = {
+  name: MODEL,
+  embedDocuments: (texts) => embed(texts.map((text) => `search_document: ${text}`)),
+  async embedQuery(text) {
+    const [vector] = await embed([`search_query: ${text}`]);
+    return vector!;
+  },
+};
+
+// A hashed bag of words (FNV-1a, 32 bit): texts that share words point the same way, which is enough to
+// test ranking. Integer math and one square root give the same bytes on every machine.
+function fakeVector(text: string): Float32Array {
+  const vector = new Float32Array(DIMENSIONS);
+  for (const word of text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []) {
+    let hash = 0x811c9dc5;
+    for (const byte of Buffer.from(word, "utf8")) hash = Math.imul(hash ^ byte, 0x01000193);
+    hash >>>= 0;
+    // The top bit picks the sign, so it does not repeat what the bucket already says.
+    vector[hash % DIMENSIONS]! += hash >>> 31 ? -1 : 1;
+  }
+  const norm = Math.sqrt(vector.reduce((sum, v) => sum + v * v, 0));
+  // Cosine distance has no answer for a zero vector (no word, or words that cancel out).
+  if (norm === 0) vector[0] = 1;
+  return norm === 0 ? vector : vector.map((v) => v / norm);
+}
+
+// This is what stops fake vectors from ever reaching a real index.
+function assertFixtureLibrary(): void {
+  if (!isFixtureLibrary()) {
+    throw new Error(`the fake embedder only runs in a library with the ${FIXTURE_MARKER} marker, not in ${LIBRARY}`);
+  }
+}
+
+const fake: Embedder = {
+  name: "fake",
+  async embedDocuments(texts) {
+    assertFixtureLibrary();
+    return texts.map(fakeVector);
+  },
+  async embedQuery(text) {
+    assertFixtureLibrary();
+    return fakeVector(text);
+  },
+};
+
+export function getEmbedder(): Embedder {
+  const choice = process.env.BOOKS_MCP_EMBEDDER ?? "real";
+  if (choice === "real") return real;
+  if (choice === "fake") return fake;
+  throw new Error(`BOOKS_MCP_EMBEDDER must be "real" or "fake", not "${choice}"`);
+}
+
+export async function embedDocuments(texts: string[]): Promise<Float32Array[]> {
+  return getEmbedder().embedDocuments(texts);
+}
+
+export async function embedQuery(text: string): Promise<Float32Array> {
+  return getEmbedder().embedQuery(text);
+}
+
+if (process.argv[1] === import.meta.filename) {
+  const dot = (a: Float32Array, b: Float32Array) => a.reduce((sum, v, i) => sum + v * b[i]!, 0);
+  const t0 = performance.now();
+  const [related, unrelated] = await embedDocuments([
+    "how much time the team is willing to spend on a feature",
+    "a recipe for pancakes with blueberries",
+  ]);
+  const question = await embedQuery("what is appetite");
+  console.log(`dims ${question.length}, ${(performance.now() - t0).toFixed(0)} ms including model load`);
+  console.log(`similarity to the related text:   ${dot(question, related!).toFixed(3)}`);
+  console.log(`similarity to the unrelated text: ${dot(question, unrelated!).toFixed(3)}`);
+}

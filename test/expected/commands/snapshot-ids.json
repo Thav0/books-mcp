@@ -1,0 +1,607 @@
+[
+  {
+    "fts": [],
+    "hybrid": [
+      "shape-up#0",
+      "inspired#0",
+      "inspired#2",
+      "inspired#8",
+      "inspired#3",
+      "shape-up#1",
+      "shape-up#5",
+      "lean-analytics#4",
+      "shape-up#7",
+      "inspired#4"
+    ],
+    "query": "Who trims lantern wick when foghorn sounds?",
+    "shelf": "product",
+    "vector": [
+      "shape-up#0",
+      "inspired#0",
+      "inspired#2",
+      "inspired#8",
+      "inspired#3",
+      "shape-up#1",
+      "shape-up#5",
+      "lean-analytics#4",
+      "shape-up#7",
+      "inspired#4"
+    ]
+  },
+  {
+    "fts": [
+      "shape-up#1"
+    ],
+    "hybrid": [
+      "shape-up#1",
+      "inspired#0",
+      "inspired#1",
+      "inspired#2",
+      "inspired#3",
+      "inspired#4",
+      "inspired#5",
+      "inspired#6",
+      "inspired#7",
+      "inspired#8"
+    ],
+    "query": "hawser splice bollard",
+    "shelf": "product",
+    "vector": [
+      "shape-up#1",
+      "inspired#0",
+      "inspired#1",
+      "inspired#2",
+      "inspired#3",
+      "inspired#4",
+      "inspired#5",
+      "inspired#6",
+      "inspired#7",
+      "inspired#8"
+    ]
+  },
+  {
+    "fts": [
+      "inspired#0"
+    ],
+    "hybrid": [
+      "inspired#0",
+      "inspired#1",
+      "inspired#2",
+      "inspired#3",
+      "inspired#4",
+      "inspired#5",
+      "inspired#6",
+      "inspired#7",
+      "inspired#8",
+      "lean-analytics#0"
+    ],
+    "query": "sluice furrow quince drip",
+    "shelf": "product",
+    "vector": [
+      "inspired#0",
+      "inspired#1",
+      "inspired#2",
+      "inspired#3",
+      "inspired#4",
+      "inspired#5",
+      "inspired#6",
+      "inspired#7",
+      "inspired#8",
+      "lean-analytics#0"
+    ]
+  },
+  {
+    "fts": [],
+    "hybrid": [
+      "inspired#1",
+      "inspired#0",
+      "inspired#2",
+      "inspired#3",
+      "inspired#4",
+      "inspired#5",
+      "inspired#6",
+      "inspired#7",
+      "inspired#8",
+      "lean-analytics#0"
+    ],
+    "query": "Which scion suits rootstock raffia?",
+    "shelf": "product",
+    "vector": [
+      "inspired#1",
+      "inspired#0",
+      "inspired#2",
+      "inspired#3",
+      "inspired#4",
+      "inspired#5",
+      "inspired#6",
+      "inspired#7",
+      "inspired#8",
+      "lean-analytics#0"
+    ]
+  },
+  {
+    "fts": [
+      "lean-analytics#0"
+    ],
+    "hybrid": [
+      "lean-analytics#0",
+      "inspired#0",
+      "inspired#1",
+      "inspired#2",
+      "inspired#3",
+      "inspired#4",
+      "inspired#5",
+      "inspired#6",
+      "inspired#7",
+      "inspired#8"
+    ],
+    "query": "depot headway terminus",
+    "shelf": "product",
+    "vector": [
+      "lean-analytics#0",
+      "inspired#0",
+      "inspired#1",
+      "inspired#2",
+      "inspired#3",
+      "inspired#4",
+      "inspired#5",
+      "inspired#6",
+      "inspired#7",
+      "inspired#8"
+    ]
+  },
+  {
+    "fts": [
+      "lean-analytics#1"
+    ],
+    "hybrid": [
+      "lean-analytics#1",
+      "shape-up#5",
+      "inspired#0",
+      "inspired#1",
+      "inspired#2",
+      "inspired#3",
+      "inspired#4",
+      "inspired#5",
+      "inspired#6",
+      "inspired#7"
+    ],
+    "query": "catenary insulator pantograph",
+    "shelf": "product",
+    "vector": [
+      "lean-analytics#1",
+      "shape-up#5",
+      "inspired#0",
+      "inspired#1",
+      "inspired#2",
+      "inspired#3",
+      "inspired#4",
+      "inspired#5",
+      "inspired#6",
+      "inspired#7"
+    ]
+  },
+  {
+    "fts": [
+      "the-ai-playbook#0"
+    ],
+    "hybrid": [
+      "the-ai-playbook#0",
+      "ai-engineering#0",
+      "ai-engineering#1",
+      "ai-engineering#2",
+      "ai-engineering#3",
+      "ai-engineering#4",
+      "ai-engineering#5",
+      "ai-engineering#6",
+      "ai-engineering#7",
+      "ai-engineering#8"
+    ],
+    "query": "bisque cone soak",
+    "shelf": "ai",
+    "vector": [
+      "the-ai-playbook#0",
+      "ai-engineering#0",
+      "ai-engineering#1",
+      "ai-engineering#2",
+      "ai-engineering#3",
+      "ai-engineering#4",
+      "ai-engineering#5",
+      "ai-engineering#6",
+      "ai-engineering#7",
+      "ai-engineering#8"
+    ]
+  },
+  {
+    "fts": [
+      "the-ai-playbook#2"
+    ],
+    "hybrid": [
+      "the-ai-playbook#2",
+      "ai-engineering#0",
+      "ai-engineering#1",
+      "ai-engineering#2",
+      "ai-engineering#3",
+      "ai-engineering#4",
+      "ai-engineering#5",
+      "ai-engineering#6",
+      "ai-engineering#7",
+      "ai-engineering#8"
+    ],
+    "query": "feldspar silica celadon",
+    "shelf": "ai",
+    "vector": [
+      "the-ai-playbook#2",
+      "ai-engineering#0",
+      "ai-engineering#1",
+      "ai-engineering#2",
+      "ai-engineering#3",
+      "ai-engineering#4",
+      "ai-engineering#5",
+      "ai-engineering#6",
+      "ai-engineering#7",
+      "ai-engineering#8"
+    ]
+  },
+  {
+    "fts": [
+      "ai-engineering#0"
+    ],
+    "hybrid": [
+      "ai-engineering#0",
+      "the-ai-playbook#8",
+      "ai-evals-course-lectures#0",
+      "ai-evals-course-lectures#2",
+      "ai-evals-course-lectures#8",
+      "the-ai-playbook#5",
+      "ai-engineering#2",
+      "ai-engineering#1",
+      "ai-engineering#6",
+      "the-ai-playbook#6"
+    ],
+    "query": "scythe swath windrow",
+    "shelf": "ai",
+    "vector": [
+      "ai-engineering#0",
+      "the-ai-playbook#8",
+      "ai-evals-course-lectures#0",
+      "ai-evals-course-lectures#2",
+      "ai-evals-course-lectures#8",
+      "the-ai-playbook#5",
+      "ai-engineering#2",
+      "ai-engineering#1",
+      "ai-engineering#6",
+      "the-ai-playbook#6"
+    ]
+  },
+  {
+    "fts": [
+      "ai-engineering#4"
+    ],
+    "hybrid": [
+      "ai-engineering#4",
+      "the-ai-playbook#6",
+      "ai-engineering#0",
+      "ai-engineering#1",
+      "ai-engineering#2",
+      "ai-engineering#3",
+      "ai-engineering#5",
+      "ai-engineering#6",
+      "ai-engineering#7",
+      "ai-engineering#8"
+    ],
+    "query": "coping batter footing",
+    "shelf": "ai",
+    "vector": [
+      "ai-engineering#4",
+      "the-ai-playbook#6",
+      "ai-engineering#0",
+      "ai-engineering#1",
+      "ai-engineering#2",
+      "ai-engineering#3",
+      "ai-engineering#5",
+      "ai-engineering#6",
+      "ai-engineering#7",
+      "ai-engineering#8"
+    ]
+  },
+  {
+    "fts": [
+      "ai-evals-course-lectures#2"
+    ],
+    "hybrid": [
+      "ai-evals-course-lectures#2",
+      "ai-evals-course-lectures#4",
+      "ai-engineering#0",
+      "ai-engineering#1",
+      "ai-engineering#2",
+      "ai-engineering#3",
+      "ai-engineering#4",
+      "ai-engineering#5",
+      "ai-engineering#6",
+      "ai-engineering#7"
+    ],
+    "query": "antenna callsign relay",
+    "shelf": "ai",
+    "vector": [
+      "ai-evals-course-lectures#2",
+      "ai-evals-course-lectures#4",
+      "ai-engineering#0",
+      "ai-engineering#1",
+      "ai-engineering#2",
+      "ai-engineering#3",
+      "ai-engineering#4",
+      "ai-engineering#5",
+      "ai-engineering#6",
+      "ai-engineering#7"
+    ]
+  },
+  {
+    "fts": [
+      "ai-evals-course-lectures#3"
+    ],
+    "hybrid": [
+      "ai-evals-course-lectures#3",
+      "ai-engineering#0",
+      "ai-engineering#1",
+      "ai-engineering#2",
+      "ai-engineering#3",
+      "ai-engineering#4",
+      "ai-engineering#5",
+      "ai-engineering#6",
+      "ai-engineering#7",
+      "ai-engineering#8"
+    ],
+    "query": "paraffin canister soot",
+    "shelf": "ai",
+    "vector": [
+      "ai-evals-course-lectures#3",
+      "ai-engineering#0",
+      "ai-engineering#1",
+      "ai-engineering#2",
+      "ai-engineering#3",
+      "ai-engineering#4",
+      "ai-engineering#5",
+      "ai-engineering#6",
+      "ai-engineering#7",
+      "ai-engineering#8"
+    ]
+  },
+  {
+    "fts": [
+      "shape-up#2",
+      "shape-up#3"
+    ],
+    "hybrid": [
+      "shape-up#3",
+      "shape-up#2",
+      "inspired#0",
+      "inspired#1",
+      "inspired#2",
+      "inspired#3",
+      "inspired#4",
+      "inspired#5",
+      "inspired#6",
+      "inspired#7"
+    ],
+    "query": "ebb neap sandbar",
+    "shelf": "product",
+    "vector": [
+      "shape-up#3",
+      "shape-up#2",
+      "inspired#0",
+      "inspired#1",
+      "inspired#2",
+      "inspired#3",
+      "inspired#4",
+      "inspired#5",
+      "inspired#6",
+      "inspired#7"
+    ]
+  },
+  {
+    "fts": [
+      "inspired#3"
+    ],
+    "hybrid": [
+      "inspired#3",
+      "inspired#4",
+      "inspired#0",
+      "inspired#1",
+      "inspired#2",
+      "inspired#5",
+      "inspired#6",
+      "inspired#7",
+      "inspired#8",
+      "lean-analytics#0"
+    ],
+    "query": "apiary nectar",
+    "shelf": "product",
+    "vector": [
+      "inspired#3",
+      "inspired#4",
+      "inspired#0",
+      "inspired#1",
+      "inspired#2",
+      "inspired#5",
+      "inspired#6",
+      "inspired#7",
+      "inspired#8",
+      "lean-analytics#0"
+    ]
+  },
+  {
+    "fts": [
+      "lean-analytics#1"
+    ],
+    "hybrid": [
+      "lean-analytics#1",
+      "inspired#0",
+      "inspired#1",
+      "inspired#2",
+      "inspired#3",
+      "inspired#4",
+      "inspired#5",
+      "inspired#6",
+      "inspired#7",
+      "inspired#8"
+    ],
+    "query": "pantograph spark",
+    "shelf": "product",
+    "vector": [
+      "lean-analytics#1",
+      "inspired#0",
+      "inspired#1",
+      "inspired#2",
+      "inspired#3",
+      "inspired#4",
+      "inspired#5",
+      "inspired#6",
+      "inspired#7",
+      "inspired#8"
+    ]
+  },
+  {
+    "fts": [
+      "the-ai-playbook#2"
+    ],
+    "hybrid": [
+      "the-ai-playbook#2",
+      "ai-engineering#0",
+      "ai-engineering#1",
+      "ai-engineering#2",
+      "ai-engineering#3",
+      "ai-engineering#4",
+      "ai-engineering#5",
+      "ai-engineering#6",
+      "ai-engineering#7",
+      "ai-engineering#8"
+    ],
+    "query": "celadon sieve",
+    "shelf": "ai",
+    "vector": [
+      "the-ai-playbook#2",
+      "ai-engineering#0",
+      "ai-engineering#1",
+      "ai-engineering#2",
+      "ai-engineering#3",
+      "ai-engineering#4",
+      "ai-engineering#5",
+      "ai-engineering#6",
+      "ai-engineering#7",
+      "ai-engineering#8"
+    ]
+  },
+  {
+    "fts": [
+      "ai-engineering#7"
+    ],
+    "hybrid": [
+      "ai-engineering#7",
+      "ai-engineering#0",
+      "ai-engineering#1",
+      "ai-engineering#2",
+      "ai-engineering#3",
+      "ai-engineering#4",
+      "ai-engineering#5",
+      "ai-engineering#6",
+      "ai-engineering#8",
+      "ai-engineering#9"
+    ],
+    "query": "ewe paddock fleece",
+    "shelf": "ai",
+    "vector": [
+      "ai-engineering#7",
+      "ai-engineering#0",
+      "ai-engineering#1",
+      "ai-engineering#2",
+      "ai-engineering#3",
+      "ai-engineering#4",
+      "ai-engineering#5",
+      "ai-engineering#6",
+      "ai-engineering#8",
+      "ai-engineering#9"
+    ]
+  },
+  {
+    "fts": [
+      "ai-evals-course-lectures#8"
+    ],
+    "hybrid": [
+      "ai-evals-course-lectures#8",
+      "ai-engineering#0",
+      "ai-engineering#1",
+      "ai-engineering#2",
+      "ai-engineering#3",
+      "ai-engineering#4",
+      "ai-engineering#5",
+      "ai-engineering#6",
+      "ai-engineering#7",
+      "ai-engineering#8"
+    ],
+    "query": "mule saddle trail",
+    "shelf": "ai",
+    "vector": [
+      "ai-evals-course-lectures#8",
+      "ai-engineering#0",
+      "ai-engineering#1",
+      "ai-engineering#2",
+      "ai-engineering#3",
+      "ai-engineering#4",
+      "ai-engineering#5",
+      "ai-engineering#6",
+      "ai-engineering#7",
+      "ai-engineering#8"
+    ]
+  },
+  {
+    "fts": [
+      "inspired#0",
+      "lean-analytics#4",
+      "shape-up#2",
+      "shape-up#1",
+      "shape-up#5",
+      "shape-up#7",
+      "inspired#8",
+      "shape-up#0",
+      "inspired#7",
+      "lean-analytics#5",
+      "lean-analytics#7",
+      "inspired#1",
+      "inspired#4",
+      "inspired#5",
+      "inspired#6",
+      "lean-analytics#0",
+      "shape-up#4",
+      "shape-up#9",
+      "lean-analytics#2",
+      "lean-analytics#8"
+    ],
+    "hybrid": [
+      "inspired#0",
+      "lean-analytics#4",
+      "shape-up#1",
+      "shape-up#0",
+      "shape-up#5",
+      "shape-up#2",
+      "inspired#8",
+      "shape-up#7",
+      "lean-analytics#7",
+      "inspired#7"
+    ],
+    "query": "warden rain",
+    "shelf": "product",
+    "vector": [
+      "shape-up#0",
+      "inspired#0",
+      "lean-analytics#4",
+      "shape-up#1",
+      "shape-up#5",
+      "inspired#8",
+      "shape-up#7",
+      "lean-analytics#7",
+      "shape-up#2",
+      "inspired#1"
+    ]
+  }
+]

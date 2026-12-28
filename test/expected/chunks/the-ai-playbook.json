@@ -1,0 +1,101 @@
+[
+  {
+    "headings": [
+      "Potter Journal",
+      "Part 1",
+      "Kiln firing"
+    ],
+    "id": "the-ai-playbook#0",
+    "textSha256": "5dcb097b149aa4d0a31aa7cede9a303e3d0f591f1acc38bebd48808b19a9ec18",
+    "timestamp": null,
+    "tokens": 164
+  },
+  {
+    "headings": [
+      "Potter Journal",
+      "Part 1",
+      "Clay wedging"
+    ],
+    "id": "the-ai-playbook#1",
+    "textSha256": "4aaa8fce5387d035d025b2c5a2d1c3001a57048fa8d73bbf47f8f89f5a773051",
+    "timestamp": null,
+    "tokens": 168
+  },
+  {
+    "headings": [
+      "Potter Journal",
+      "Part 1",
+      "Glaze recipes"
+    ],
+    "id": "the-ai-playbook#2",
+    "textSha256": "748ba8be2b2c2ef84c40be28cb2080e465948e9e0bc3ca99d629d19c81bd28c8",
+    "timestamp": null,
+    "tokens": 175
+  },
+  {
+    "headings": [
+      "Potter Journal",
+      "Part 2",
+      "Wheel throwing"
+    ],
+    "id": "the-ai-playbook#3",
+    "textSha256": "dbccef1724568c87824524b34c6f9e23669bd69fec8f0fa148428d52a76bfa71",
+    "timestamp": null,
+    "tokens": 167
+  },
+  {
+    "headings": [
+      "Potter Journal",
+      "Part 2",
+      "Drying shelves"
+    ],
+    "id": "the-ai-playbook#4",
+    "textSha256": "3377f43f829349bdd49fb36fa9893e6b69f80dfa7a3686f0c2aa4248a6033635",
+    "timestamp": null,
+    "tokens": 177
+  },
+  {
+    "headings": [
+      "Potter Journal",
+      "Part 2",
+      "Studio ventilation"
+    ],
+    "id": "the-ai-playbook#5",
+    "textSha256": "8c40c21fb0017b8a4e90d51d93c4608950b505fb97cbbab1532cbb5690d0e62b",
+    "timestamp": null,
+    "tokens": 171
+  },
+  {
+    "headings": [
+      "Potter Journal",
+      "Part 3",
+      "Mould casting"
+    ],
+    "id": "the-ai-playbook#6",
+    "textSha256": "b7bdace7625c228fd9e82e7f65380d2ca72d2af4108ff22671d34cea8d817f99",
+    "timestamp": null,
+    "tokens": 164
+  },
+  {
+    "headings": [
+      "Potter Journal",
+      "Part 3",
+      "Market stall"
+    ],
+    "id": "the-ai-playbook#7",
+    "textSha256": "2effb5496035b431d7abaa28474a5048b0bd7f25cee8bcba5534a2017e64ef49",
+    "timestamp": null,
+    "tokens": 172
+  },
+  {
+    "headings": [
+      "Potter Journal",
+      "Part 3",
+      "Wood ash"
+    ],
+    "id": "the-ai-playbook#8",
+    "textSha256": "632d98310c0717f06e9ada1b0e81f19efcfdc0fa8b5b28c4cff8a803771c69d7",
+    "timestamp": null,
+    "tokens": 6
+  }
+]

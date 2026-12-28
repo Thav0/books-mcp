@@ -1,0 +1,260 @@
+{
+  "ai": {
+    "arguments": {
+      "query": "bisque cone soak"
+    },
+    "name": "search_ai_knowledge",
+    "result": {
+      "content": [
+        {
+          "text": "Source: the-ai-playbook > Potter Journal > Part 1 > Kiln firing\n\nThe surveyor checks the kiln and the cone after rain. The warden checks the cone and the bisque before dusk. The warden marks the bisque and the soak before dusk. The steward sorts the soak and the kiln on Friday.\n\nThe steward marks the kiln and the cone before dusk. The steward counts the cone and the bisque on Friday. The steward marks the bisque and the soak at midday. The volunteer counts the soak and the kiln every spring.\n\nThe clerk sorts the kiln and the cone before dusk. The volunteer counts the cone and the bisque each morning. The volunteer compares the bisque and the soak every spring. The warden sorts the soak and the kiln on Friday.",
+          "type": "text"
+        },
+        {
+          "text": "Source: ai-engineering > Parish Ledger > Part 1 > Hay meadows\n\nThe steward sorts the scythe and the swath after rain. The keeper notes the swath and the windrow before dusk. The steward counts the windrow and the aftermath at midday. The clerk sorts the aftermath and the scythe every spring.\n\nThe keeper notes the scythe and the swath on Friday. The clerk marks the swath and the windrow after rain. The steward sorts the windrow and the aftermath after rain. The warden sorts the aftermath and the scythe after rain.\n\nThe clerk notes the scythe and the swath on Friday. The surveyor checks the swath and the windrow each morning. The surveyor checks the windrow and the aftermath on Friday. The surveyor checks the aftermath and the scythe on Friday.",
+          "type": "text"
+        },
+        {
+          "text": "Source: ai-engineering > Parish Ledger > Part 1 > Hedge laying\n\nThe clerk marks the hawthorn and the billhook every spring. The surveyor compares the billhook and the pleacher every spring. The keeper notes the pleacher and the binder before dusk. The keeper checks the binder and the hawthorn every spring.\n\nThe keeper notes the hawthorn and the billhook at midday. The volunteer counts the billhook and the pleacher at midday. The clerk checks the pleacher and the binder at midday. The clerk marks the binder and the hawthorn each morning.\n\nThe volunteer sorts the hawthorn and the billhook after rain. The keeper notes the billhook and the pleacher each morning. The steward compares the pleacher and the binder after rain. The surveyor notes the binder and the hawthorn every spring.",
+          "type": "text"
+        },
+        {
+          "text": "Source: ai-engineering > Parish Ledger > Part 1 > Pond dredging\n\nThe surveyor checks the silt and the reed before dusk. The surveyor marks the reed and the newt before dusk. The surveyor sorts the newt and the dredger before dusk. The warden checks the dredger and the silt before dusk. The warden checks the silt and the reed every spring. The warden notes the reed and the newt after rain. The steward compares the newt and the dredger on Friday. The warden checks the dredger and the silt at midday. The clerk sorts the silt and the reed every spring. The warden sorts the reed and the newt at midday. The keeper notes the newt and the dredger on Friday. The volunteer notes the dredger and the silt on Friday.\n\nThe surveyor checks the silt and the reed every spring. The warden sorts the reed and the newt each morning. The keeper sorts the newt and the dredger after rain. The keeper notes the dredger and the silt on Friday. The keeper checks the silt and the reed every spring. The clerk checks the reed and the newt at midday. The keeper counts the newt and the dredger every spring. The warden compares the dredger and the silt before dusk. The warden notes the silt and the reed on Friday. The volunteer compares the reed and the newt at midday. The keeper marks the newt and the dredger every spring. The clerk notes the dredger and the silt after rain.\n\nThe warden checks the silt and the reed at midday. The volunteer notes the reed and the newt every spring. The keeper checks the newt and the dredger at midday. The steward marks the dredger and the silt after rain. The clerk sorts the silt and the reed after rain. The clerk sorts the reed and the newt each morning. The keeper compares the newt and the dredger after rain. The clerk compares the dredger and the silt every spring. The keeper compares the silt and the reed every spring. The volunteer compares the reed and the newt after rain. The warden counts the newt and the dredger on Friday. The warden compares the dredger and the silt on Friday.\n\nThe volunteer counts the silt and the reed before dusk. The volunteer checks the reed and the newt on Friday. The keeper compares the newt and the dredger on Friday. The clerk sorts the dredger and the silt each morning. The volunteer sorts the silt and the reed each morning. The warden marks the reed and the newt each morning. The keeper counts the newt and the dredger each morning. The clerk marks the dredger and the silt on Friday. The warden compares the silt and the reed every spring. The steward compares the reed and the newt after rain. The clerk marks the newt and the dredger at midday. The keeper notes the dredger and the silt every spring.",
+          "type": "text"
+        },
+        {
+          "text": "Source: ai-engineering > Parish Ledger > Part 1 > Pond dredging\n\nThe volunteer checks the silt and the reed each morning. The volunteer marks the reed and the newt before dusk. The clerk checks the newt and the dredger at midday. The clerk sorts the dredger and the silt every spring. The keeper notes the silt and the reed on Friday. The surveyor notes the reed and the newt every spring. The volunteer compares the newt and the dredger on Friday. The clerk compares the dredger and the silt at midday. The clerk counts the silt and the reed each morning. The clerk sorts the reed and the newt on Friday. The surveyor marks the newt and the dredger before dusk. The keeper notes the dredger and the silt each morning.\n\nThe keeper compares the silt and the reed before dusk. The keeper counts the reed and the newt each morning. The keeper marks the newt and the dredger each morning. The warden counts the dredger and the silt at midday. The surveyor marks the silt and the reed on Friday. The warden sorts the reed and the newt after rain. The surveyor sorts the newt and the dredger each morning. The keeper marks the dredger and the silt at midday. The volunteer notes the silt and the reed every spring. The keeper sorts the reed and the newt after rain. The keeper counts the newt and the dredger before dusk. The keeper counts the dredger and the silt each morning.",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  "bookOfAnotherShelf": {
+    "arguments": {
+      "book": "ai-engineering",
+      "query": "depot headway terminus"
+    },
+    "name": "search_product_knowledge",
+    "result": {
+      "content": [
+        {
+          "text": "Input validation error: Invalid arguments for tool search_product_knowledge: book: Invalid option: expected one of \"shape-up\"|\"inspired\"|\"escaping-the-build-trap\"|\"continuous-discovery-habits\"|\"lean-analytics\"",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    }
+  },
+  "grokking": {
+    "arguments": {
+      "query": "design a link shortener"
+    },
+    "name": "search_grokking_knowledge",
+    "result": {
+      "content": [
+        {
+          "text": "No passages found.",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  "inventoryPricing": {
+    "arguments": {
+      "query": "safety stock levels"
+    },
+    "name": "search_inventory_pricing_knowledge",
+    "result": {
+      "content": [
+        {
+          "text": "No passages found.",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  "limitOne": {
+    "arguments": {
+      "limit": 1,
+      "query": "depot headway terminus"
+    },
+    "name": "search_product_knowledge",
+    "result": {
+      "content": [
+        {
+          "text": "Source: lean-analytics > Night Line Talks > Part 1 > Tram timetables @ 00:01:10\n\nThe steward notes the depot and the headway on Friday. The warden sorts the headway and the terminus on Friday. The volunteer notes the terminus and the interchange after rain. The keeper checks the interchange and the depot each morning.\n\nThe steward counts the depot and the headway every spring. The surveyor checks the headway and the terminus every spring. The clerk sorts the terminus and the interchange before dusk. The steward compares the interchange and the depot each morning.\n\nThe surveyor checks the depot and the headway at midday. The steward counts the headway and the terminus every spring. The warden counts the terminus and the interchange every spring. The warden notes the interchange and the depot on Friday.",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  "limitTen": {
+    "arguments": {
+      "limit": 10,
+      "query": "depot headway terminus"
+    },
+    "name": "search_product_knowledge",
+    "result": {
+      "content": [
+        {
+          "text": "Source: lean-analytics > Night Line Talks > Part 1 > Tram timetables @ 00:01:10\n\nThe steward notes the depot and the headway on Friday. The warden sorts the headway and the terminus on Friday. The volunteer notes the terminus and the interchange after rain. The keeper checks the interchange and the depot each morning.\n\nThe steward counts the depot and the headway every spring. The surveyor checks the headway and the terminus every spring. The clerk sorts the terminus and the interchange before dusk. The steward compares the interchange and the depot each morning.\n\nThe surveyor checks the depot and the headway at midday. The steward counts the headway and the terminus every spring. The warden counts the terminus and the interchange every spring. The warden notes the interchange and the depot on Friday.",
+          "type": "text"
+        },
+        {
+          "text": "Source: inspired > Valley Almanac > Part 1 > Orchard irrigation\n\nThe steward checks the sluice and the furrow after rain. The keeper marks the furrow and the quince before dusk. The volunteer counts the quince and the drip every spring. The warden sorts the drip and the sluice after rain.\n\nThe volunteer marks the sluice and the furrow before dusk. The warden sorts the furrow and the quince on Friday. The surveyor notes the quince and the drip at midday. The warden notes the drip and the sluice after rain.\n\nThe warden marks the sluice and the furrow on Friday. The keeper marks the furrow and the quince after rain. The volunteer counts the quince and the drip each morning. The keeper notes the drip and the sluice each morning.",
+          "type": "text"
+        },
+        {
+          "text": "Source: inspired > Valley Almanac > Part 1 > Grafting knives\n\nThe surveyor sorts the scion and the rootstock each morning. The surveyor notes the rootstock and the raffia at midday. The keeper checks the raffia and the whetstone every spring. The warden sorts the whetstone and the scion at midday.\n\nThe steward counts the scion and the rootstock at midday. The warden sorts the rootstock and the raffia at midday. The surveyor compares the raffia and the whetstone before dusk. The warden marks the whetstone and the scion at midday.\n\nThe keeper checks the scion and the rootstock at midday. The surveyor counts the rootstock and the raffia on Friday. The warden marks the raffia and the whetstone after rain. The volunteer sorts the whetstone and the scion at midday.",
+          "type": "text"
+        },
+        {
+          "text": "Source: inspired > Valley Almanac > Part 1 > Frost watch\n\nThe surveyor counts the brazier and the thermometer after rain. The keeper compares the thermometer and the blossom every spring. The surveyor checks the blossom and the sacking after rain. The volunteer compares the sacking and the brazier each morning.\n\nThe clerk sorts the brazier and the thermometer after rain. The steward counts the thermometer and the blossom on Friday. The volunteer marks the blossom and the sacking on Friday. The surveyor checks the sacking and the brazier each morning.\n\nThe steward notes the brazier and the thermometer every spring. The steward compares the thermometer and the blossom after rain. The clerk compares the blossom and the sacking each morning. The clerk sorts the sacking and the brazier at midday.",
+          "type": "text"
+        },
+        {
+          "text": "Source: inspired > Valley Almanac > Part 2 > Bee hives\n\nThe keeper notes the apiary and the comb before dusk. The surveyor notes the comb and the smoker before dusk. The keeper sorts the smoker and the nectar at midday. The volunteer compares the nectar and the apiary each morning.\n\nThe surveyor counts the apiary and the comb after rain. The keeper counts the comb and the smoker before dusk. The keeper checks the smoker and the nectar after rain. The surveyor compares the nectar and the apiary before dusk.\n\nThe clerk notes the apiary and the comb after rain. The steward checks the comb and the smoker at midday. The clerk sorts the smoker and the nectar after rain. The clerk sorts the nectar and the apiary at midday.",
+          "type": "text"
+        },
+        {
+          "text": "Source: inspired > Valley Almanac > Part 2 > Fruit crates\n\nThe volunteer counts the crate and the slat every spring. The surveyor counts the slat and the stencil on Friday. The surveyor marks the stencil and the pallet before dusk. The surveyor notes the pallet and the crate on Friday.\n\nThe clerk notes the crate and the slat after rain. The surveyor checks the slat and the stencil after rain. The surveyor notes the stencil and the pallet after rain. The warden sorts the pallet and the crate every spring.\n\nThe keeper sorts the crate and the slat on Friday. The surveyor notes the slat and the stencil every spring. The steward marks the stencil and the pallet each morning. The keeper checks the pallet and the crate on Friday.",
+          "type": "text"
+        },
+        {
+          "text": "Source: inspired > Valley Almanac > Part 2 > Cider pressing\n\nThe volunteer marks the pomace and the press before dusk. The steward notes the press and the cask every spring. The warden marks the cask and the yeast each morning. The clerk notes the yeast and the pomace at midday.\n\nThe warden compares the pomace and the press before dusk. The keeper notes the press and the cask on Friday. The keeper marks the cask and the yeast each morning. The keeper compares the yeast and the pomace after rain.\n\nThe warden counts the pomace and the press every spring. The keeper compares the press and the cask before dusk. The volunteer sorts the cask and the yeast each morning. The volunteer notes the yeast and the pomace before dusk.",
+          "type": "text"
+        },
+        {
+          "text": "Source: inspired > Valley Almanac > Part 3 > Pruning ladders\n\nThe warden sorts the ladder and the secateurs at midday. The clerk notes the secateurs and the spur on Friday. The surveyor counts the spur and the canopy on Friday. The keeper sorts the canopy and the ladder on Friday.\n\nThe warden compares the ladder and the secateurs every spring. The volunteer counts the secateurs and the spur before dusk. The steward notes the spur and the canopy at midday. The surveyor notes the canopy and the ladder on Friday.\n\nThe volunteer notes the ladder and the secateurs on Friday. The surveyor checks the secateurs and the spur after rain. The warden notes the spur and the canopy before dusk. The volunteer counts the canopy and the ladder every spring.",
+          "type": "text"
+        },
+        {
+          "text": "Source: inspired > Valley Almanac > Part 3 > Soil samples\n\nThe clerk compares the loam and the auger every spring. The steward notes the auger and the acidity before dusk. The keeper notes the acidity and the compost on Friday. The clerk marks the compost and the loam on Friday.\n\nThe warden marks the loam and the auger every spring. The volunteer sorts the auger and the acidity after rain. The warden sorts the acidity and the compost before dusk. The steward marks the compost and the loam each morning.\n\nThe steward sorts the loam and the auger on Friday. The volunteer checks the auger and the acidity before dusk. The steward checks the acidity and the compost after rain. The warden counts the compost and the loam on Friday.",
+          "type": "text"
+        },
+        {
+          "text": "Source: inspired > Valley Almanac > Part 3 > Scarecrow repairs\n\nThe keeper notes the straw and the burlap each morning. The clerk marks the burlap and the crow every spring. The surveyor notes the crow and the stake each morning. The warden marks the stake and the straw after rain.\n\nThe clerk compares the straw and the burlap each morning. The keeper counts the burlap and the crow on Friday. The volunteer compares the crow and the stake after rain. The steward sorts the stake and the straw on Friday.\n\nThe warden notes the straw and the burlap every spring. The clerk counts the burlap and the crow after rain. The steward notes the crow and the stake every spring. The volunteer sorts the stake and the straw after rain.",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  "oneBook": {
+    "arguments": {
+      "book": "shape-up",
+      "query": "hawser splice bollard"
+    },
+    "name": "search_product_knowledge",
+    "result": {
+      "content": [
+        {
+          "text": "Source: shape-up > Harbour Notebook > Part 1 > Mooring ropes\n\nThe clerk sorts the hawser and the bollard each morning. The clerk counts the bollard and the splice after rain. The warden sorts the splice and the tarred before dusk. The warden checks the tarred and the hawser each morning.\n\nThe keeper marks the hawser and the bollard after rain. The surveyor sorts the bollard and the splice on Friday. The clerk sorts the splice and the tarred at midday. The surveyor sorts the tarred and the hawser at midday.\n\nThe surveyor marks the hawser and the bollard each morning. The warden marks the bollard and the splice after rain. The surveyor compares the splice and the tarred at midday. The steward notes the tarred and the hawser every spring.",
+          "type": "text"
+        },
+        {
+          "text": "Source: shape-up > Harbour Notebook > Part 1 > Lighthouse logs\n\nThe keeper notes the lantern and the wick before dusk. The surveyor marks the wick and the foghorn after rain. The keeper sorts the foghorn and the headland on Friday. The surveyor counts the headland and the lantern on Friday.\n\nThe warden counts the lantern and the wick after rain. The warden counts the wick and the foghorn each morning. The volunteer sorts the foghorn and the headland after rain. The clerk notes the headland and the lantern on Friday.\n\nThe keeper sorts the lantern and the wick after rain. The clerk compares the wick and the foghorn before dusk. The steward checks the foghorn and the headland every spring. The volunteer sorts the headland and the lantern at midday.",
+          "type": "text"
+        },
+        {
+          "text": "Source: shape-up > Harbour Notebook > Part 1 > Tide tables\n\nThe surveyor notes the ebb and the neap at midday. The warden counts the neap and the sandbar each morning. The volunteer checks the sandbar and the mooncycle before dusk. The keeper compares the mooncycle and the ebb each morning. The steward marks the ebb and the neap after rain. The warden checks the neap and the sandbar at midday. The clerk notes the sandbar and the mooncycle before dusk. The keeper checks the mooncycle and the ebb each morning. The warden notes the ebb and the neap after rain. The steward compares the neap and the sandbar each morning. The keeper compares the sandbar and the mooncycle after rain. The steward checks the mooncycle and the ebb at midday. The surveyor marks the ebb and the neap each morning. The clerk notes the neap and the sandbar at midday. The clerk sorts the sandbar and the mooncycle at midday. The warden checks the mooncycle and the ebb at midday. The steward sorts the ebb and the neap after rain. The warden notes the neap and the sandbar on Friday. The keeper checks the sandbar and the mooncycle at midday. The clerk marks the mooncycle and the ebb at midday. The keeper sorts the ebb and the neap after rain. The volunteer checks the neap and the sandbar after rain. The clerk marks the sandbar and the mooncycle at midday. The warden checks the mooncycle and the ebb each morning. The warden sorts the ebb and the neap on Friday. The clerk notes the neap and the sandbar every spring. The clerk marks the sandbar and the mooncycle before dusk. The volunteer sorts the mooncycle and the ebb on Friday. The clerk compares the ebb and the neap every spring. The steward notes the neap and the sandbar after rain. The keeper compares the sandbar and the mooncycle each morning. The clerk counts the mooncycle and the ebb at midday. The keeper counts the ebb and the neap on Friday. The keeper notes the neap and the sandbar at midday. The keeper compares the sandbar and the mooncycle before dusk. The warden notes the mooncycle and the ebb every spring. The warden sorts the ebb and the neap after rain. The keeper checks the neap and the sandbar before dusk. The surveyor notes the sandbar and the mooncycle each morning. The clerk sorts the mooncycle and the ebb each morning. The keeper counts the ebb and the neap every spring. The clerk notes the neap and the sandbar at midday. The surveyor notes the sandbar and the mooncycle at midday. The warden counts the mooncycle and the ebb before dusk. The keeper counts the ebb and the neap every spring. The warden checks the neap and the sandbar at midday. The keeper compares the sandbar and the mooncycle each morning. The warden compares the mooncycle and the ebb after rain. The warden compares the ebb and the neap before dusk. The warden notes the neap and the sandbar each morning. The volunteer sorts the sandbar and the mooncycle before dusk. The steward compares the mooncycle and the ebb every spring. The surveyor notes the ebb and the neap at midday. The surveyor notes the neap and the sandbar every spring. The keeper compares the sandbar and the mooncycle on Friday. The warden notes the mooncycle and the ebb every spring. The volunteer notes the ebb and the neap before dusk.",
+          "type": "text"
+        },
+        {
+          "text": "Source: shape-up > Harbour Notebook > Part 1 > Tide tables\n\nsorts the sandbar and the mooncycle before dusk. The steward compares the mooncycle and the ebb every spring. The surveyor notes the ebb and the neap at midday. The surveyor notes the neap and the sandbar every spring. The keeper compares the sandbar and the mooncycle on Friday. The warden notes the mooncycle and the ebb every spring. The volunteer notes the ebb and the neap before dusk. The keeper sorts the neap and the sandbar at midday. The volunteer sorts the sandbar and the mooncycle each morning. The volunteer sorts the mooncycle and the ebb after rain. The surveyor sorts the ebb and the neap each morning. The clerk sorts the neap and the sandbar each morning. The steward marks the sandbar and the mooncycle on Friday. The surveyor marks the mooncycle and the ebb before dusk. The volunteer compares the ebb and the neap on Friday. The clerk notes the neap and the sandbar at midday. The keeper notes the sandbar and the mooncycle before dusk. The keeper notes the mooncycle and the ebb each morning. The surveyor checks the ebb and the neap each morning. The volunteer checks the neap and the sandbar at midday.",
+          "type": "text"
+        },
+        {
+          "text": "Source: shape-up > Harbour Notebook > Part 2 > Buoy painting\n\nThe keeper counts the buoy and the ochre each morning. The keeper notes the ochre and the scraper every spring. The surveyor checks the scraper and the barnacle before dusk. The surveyor compares the barnacle and the buoy before dusk.\n\nThe volunteer compares the buoy and the ochre before dusk. The steward marks the ochre and the scraper on Friday. The steward sorts the scraper and the barnacle after rain. The warden marks the barnacle and the buoy on Friday.\n\nThe surveyor compares the buoy and the ochre before dusk. The volunteer notes the ochre and the scraper every spring. The keeper sorts the scraper and the barnacle each morning. The warden sorts the barnacle and the buoy every spring.",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  "oneCharacterQuery": {
+    "arguments": {
+      "query": "a"
+    },
+    "name": "search_product_knowledge",
+    "result": {
+      "content": [
+        {
+          "text": "Input validation error: Invalid arguments for tool search_product_knowledge: query: Too small: expected string to have >=2 characters",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    }
+  },
+  "posthog": {
+    "arguments": {
+      "query": "funnels and retention"
+    },
+    "name": "search_posthog_knowledge",
+    "result": {
+      "content": [
+        {
+          "text": "No passages found.",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  "product": {
+    "arguments": {
+      "query": "depot headway terminus"
+    },
+    "name": "search_product_knowledge",
+    "result": {
+      "content": [
+        {
+          "text": "Source: lean-analytics > Night Line Talks > Part 1 > Tram timetables @ 00:01:10\n\nThe steward notes the depot and the headway on Friday. The warden sorts the headway and the terminus on Friday. The volunteer notes the terminus and the interchange after rain. The keeper checks the interchange and the depot each morning.\n\nThe steward counts the depot and the headway every spring. The surveyor checks the headway and the terminus every spring. The clerk sorts the terminus and the interchange before dusk. The steward compares the interchange and the depot each morning.\n\nThe surveyor checks the depot and the headway at midday. The steward counts the headway and the terminus every spring. The warden counts the terminus and the interchange every spring. The warden notes the interchange and the depot on Friday.",
+          "type": "text"
+        },
+        {
+          "text": "Source: inspired > Valley Almanac > Part 1 > Orchard irrigation\n\nThe steward checks the sluice and the furrow after rain. The keeper marks the furrow and the quince before dusk. The volunteer counts the quince and the drip every spring. The warden sorts the drip and the sluice after rain.\n\nThe volunteer marks the sluice and the furrow before dusk. The warden sorts the furrow and the quince on Friday. The surveyor notes the quince and the drip at midday. The warden notes the drip and the sluice after rain.\n\nThe warden marks the sluice and the furrow on Friday. The keeper marks the furrow and the quince after rain. The volunteer counts the quince and the drip each morning. The keeper notes the drip and the sluice each morning.",
+          "type": "text"
+        },
+        {
+          "text": "Source: inspired > Valley Almanac > Part 1 > Grafting knives\n\nThe surveyor sorts the scion and the rootstock each morning. The surveyor notes the rootstock and the raffia at midday. The keeper checks the raffia and the whetstone every spring. The warden sorts the whetstone and the scion at midday.\n\nThe steward counts the scion and the rootstock at midday. The warden sorts the rootstock and the raffia at midday. The surveyor compares the raffia and the whetstone before dusk. The warden marks the whetstone and the scion at midday.\n\nThe keeper checks the scion and the rootstock at midday. The surveyor counts the rootstock and the raffia on Friday. The warden marks the raffia and the whetstone after rain. The volunteer sorts the whetstone and the scion at midday.",
+          "type": "text"
+        },
+        {
+          "text": "Source: inspired > Valley Almanac > Part 1 > Frost watch\n\nThe surveyor counts the brazier and the thermometer after rain. The keeper compares the thermometer and the blossom every spring. The surveyor checks the blossom and the sacking after rain. The volunteer compares the sacking and the brazier each morning.\n\nThe clerk sorts the brazier and the thermometer after rain. The steward counts the thermometer and the blossom on Friday. The volunteer marks the blossom and the sacking on Friday. The surveyor checks the sacking and the brazier each morning.\n\nThe steward notes the brazier and the thermometer every spring. The steward compares the thermometer and the blossom after rain. The clerk compares the blossom and the sacking each morning. The clerk sorts the sacking and the brazier at midday.",
+          "type": "text"
+        },
+        {
+          "text": "Source: inspired > Valley Almanac > Part 2 > Bee hives\n\nThe keeper notes the apiary and the comb before dusk. The surveyor notes the comb and the smoker before dusk. The keeper sorts the smoker and the nectar at midday. The volunteer compares the nectar and the apiary each morning.\n\nThe surveyor counts the apiary and the comb after rain. The keeper counts the comb and the smoker before dusk. The keeper checks the smoker and the nectar after rain. The surveyor compares the nectar and the apiary before dusk.\n\nThe clerk notes the apiary and the comb after rain. The steward checks the comb and the smoker at midday. The clerk sorts the smoker and the nectar after rain. The clerk sorts the nectar and the apiary at midday.",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  "systemDesign": {
+    "arguments": {
+      "query": "replication and partitioning"
+    },
+    "name": "search_system_design_knowledge",
+    "result": {
+      "content": [
+        {
+          "text": "No passages found.",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  "typescript": {
+    "arguments": {
+      "query": "event loop and streams"
+    },
+    "name": "search_typescript_knowledge",
+    "result": {
+      "content": [
+        {
+          "text": "No passages found.",
+          "type": "text"
+        }
+      ]
+    }
+  }
+}
