@@ -115,11 +115,21 @@ node src/cli.ts import my-book.md --shelf my-shelf             # a job that runs
 node src/cli.ts jobs                                           # every job, its state, and whether it is live
 node src/cli.ts jobs resume <job id>                           # goes on with a job that stopped
 node src/cli.ts jobs cancel <job id>                           # stops a queued or running job
+node src/cli.ts guard <job id>                                 # what the guard found for the job
 node src/cli.ts promote <job id>                               # puts the source into the live index, after a backup
+node src/cli.ts promote <job id> --accept "<note>"             # the same, after you read what the guard found
 node src/cli.ts discard <job id>                               # throws the job away
 ```
 
-A job waits in review and changes nothing in the live index until it is promoted. `promote` works only on a test library until the guard exists, the check that measures an import before it goes live, so on a real library it refuses and changes nothing.
+A job waits in review and changes nothing in the live index until it is promoted.
+
+The last stage of a job is the guard. It loads the new source into a copy of the index, then asks the live index and the copy the same things: every golden question, and the guard queries of the shelf the source joins and of every guarded shelf. Each search asks for five results, as a tool call does.
+
+- It blocks when a golden question of another source had its expected passage in the top five and has lost it, when the copy does not hold each chunk of the file exactly once, or when a vector result changed on a shelf the source does not join.
+- It warns when a top five lost passages or got another first place, or when MRR@5 of the shelf fell by more than 0.02.
+- The golden questions of the new source itself are shown with their rank on the copy, and they never stand in the way.
+
+`promote` stops on a block or a warning and leaves the live index as it was. When you have read the lines and want the source live anyway, `promote <job id> --accept "<note>"` keeps your note in the folder of the job and goes on. A note covers only the findings that were on screen before you wrote it: when the index or the question files changed since the guard ran, `promote` runs the guard again, and a finding that is new stops it once more. Two blocks cannot be accepted, the row count and the vector result of another shelf, because they say that the copy or the search is wrong and not the source.
 
 The scripts in `src/ingest/` still serve the sources that were made before the jobs. `embed` stops for a slug that has no row in `sources`, and for a source that an import job made.
 
@@ -164,7 +174,30 @@ The server looks at the index again before each call, so a source or a shelf tha
 
 `eval/questions.jsonl` holds golden questions, one JSON object per line: `{"question": "...", "book": "my-book", "heading": "words from the expected chapter title"}`. The heading is optional. `node src/eval.ts` prints recall@5 for each mode and each shelf, so you can see if a change made search better or worse. The file holds questions and chapter titles only, never book text, so it is safe to commit.
 
-Adding a source can move the results of the shelves you already use, because the full-text scores use statistics from the whole index. To measure it, run `node src/snapshot.ts save before`, add the source, run `node src/snapshot.ts save after`, then run `node src/snapshot.ts diff before after`. The diff lists every query whose top five results changed. The queries come from `eval/guard-queries.jsonl` and from the golden questions of every shelf whose `guarded` column is 1 in the table `shelves`. Both match the author's shelves, so change them to yours.
+Under those lines the eval prints hit@1, recall@5 and MRR@5 for each shelf, and a verdict for each miss: "wrong label" when the expected source is in the top five under another heading, "crowded out" when one other source of the shelf fills the top five, and "real miss" otherwise. A question counts only while its source is in the library, and the eval says how many do not count. Each run is stored in `data/db/app.sqlite`. `node src/cli.ts eval --pin` makes a run the baseline, and every later run lists the questions whose result changed against it. The vectors of the questions are cached there too, so a second run embeds nothing.
+
+```bash
+node src/cli.ts questions                                        # how many questions each shelf has
+node src/cli.ts questions add "<question>" --book <slug>         # adds a golden question
+node src/cli.ts questions proposed                               # questions that an AI client proposed
+node src/cli.ts questions approve <number>                       # moves a proposal into the question file
+```
+
+An AI client can propose a golden question through the tool `propose_golden_question`. The tool exists only while `"proposeQuestions": true` is in `data/settings.json`, and a proposal reaches the question file only when you approve it.
+
+Adding a source can move the results of the shelves you already use, because the full-text scores use statistics from the whole index. To measure it, run `node src/snapshot.ts save before`, add the source, run `node src/snapshot.ts save after`, then run `node src/snapshot.ts diff before after`. The diff lists every query whose top five results changed. The queries come from `eval/guard-queries.jsonl` and from the golden questions of every shelf whose `guarded` column is 1 in the table `shelves`. Both match the author's shelves, so change them to yours. The guard of an import does this by itself, and `node src/cli.ts guard replay before after --shelf <shelf id>` reads two saved snapshots the way the guard would read an import into that shelf.
+
+A change to how chunks are made can move every result, so it is tried on a copy first:
+
+```bash
+node src/cli.ts experiment run merge-small-chunks [--under 50]   # joins chunks under 50 tokens to a neighbour, on a copy
+node src/cli.ts experiment list
+node src/cli.ts experiment show <id>                             # the Before and After table of the eval
+node src/cli.ts experiment promote <id>                          # replaces the live index with the copy, after a backup
+node src/cli.ts experiment discard <id>
+```
+
+The run measures the eval before and after on the copy and changes nothing that is live. A promote is refused when the library changed since the run.
 
 ## Limits
 
@@ -183,7 +216,9 @@ src/db.ts               the index file: schema, write lock, copy and replace
 src/catalog.ts          the shelves and the sources, read from the index
 src/search.ts           vector, full-text and hybrid search, shared by the server and the terminal
 src/server.ts           the entry of the MCP server, and src/mcp.ts its tools, one per shelf
-src/cli.ts              migrate, backup, restore, and the import jobs with promote and discard
+src/cli.ts              migrate, backup, restore, the import jobs with promote and discard, eval, guard, experiment
+src/pipeline/           the stages of an import job, the guard as its last stage, promote and discard
+src/quality/            the eval and its stored runs, the guard rules, snapshots, golden questions, experiments
 src/query.ts            search from the terminal
 src/eval.ts             recall check against the golden questions
 src/snapshot.ts         save and compare ranked results before and after a change
