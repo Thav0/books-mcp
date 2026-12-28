@@ -8,7 +8,14 @@ import { join, resolve } from "node:path";
 import { after, before, describe, test, type TestContext } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
-import { copyIndexTo, openAppDatabase, openIndex, replaceIndexFrom, touchChangeId } from "../src/db.ts";
+import {
+  BUSY_TIMEOUT_MS,
+  copyIndexTo,
+  openAppDatabase,
+  openIndex,
+  replaceIndexFrom,
+  touchChangeId,
+} from "../src/db.ts";
 import { buildFixtureLibrary, buildLegacyLibrary, makeTempLibrary } from "./fixtures/library.ts";
 import { matchesRecorded, stableJson } from "./helpers/expected.ts";
 import { startServer, type Answered, type Call } from "./helpers/mcp-client.ts";
@@ -357,6 +364,10 @@ test("after the index is replaced, the next call answers from the new content", 
   assert.doesNotMatch((await call(server, "list_library")).texts[0]!, /inspired/);
 });
 
+// A search that waited for a writer would take the whole busy timeout. The limit sits far under that, and far
+// over the time that a search takes on a busy runner (105 ms was measured on one).
+const NO_WAIT_MS = BUSY_TIMEOUT_MS / 5;
+
 test("a writer on the index or on the call log never makes a search wait", async (t) => {
   const library = await workspace(t, migrated.dir);
   const server = await library.start();
@@ -373,7 +384,7 @@ test("a writer on the index or on the call log never makes a search wait", async
   try {
     writer.exec("begin immediate; update meta set value = value");
     const ms = await timed();
-    assert.ok(ms < 100, `${ms} ms with a writer on the index`);
+    assert.ok(ms < NO_WAIT_MS, `${ms} ms with a writer on the index`);
   } finally {
     writer.close();
   }
@@ -383,7 +394,7 @@ test("a writer on the index or on the call log never makes a search wait", async
   try {
     logWriter.exec("begin immediate");
     const ms = await timed();
-    assert.ok(ms < 100, `${ms} ms with a writer on the call log`);
+    assert.ok(ms < NO_WAIT_MS, `${ms} ms with a writer on the call log`);
   } finally {
     logWriter.close();
   }
