@@ -66,6 +66,12 @@ function run(library: string, script: string, ...args: string[]) {
 
 const migrate = (library: string, ...flags: string[]) => run(library, "src/cli.ts", "migrate", ...flags);
 const embed = (library: string) => run(library, "src/ingest/embed.ts");
+// The embed script waits a minute for the writer lock, and a test of its refusal cannot.
+const embedWithShortWait = (library: string) =>
+  spawnSync(process.execPath, [join(ROOT, "src/ingest/embed.ts")], {
+    encoding: "utf8",
+    env: { ...process.env, BOOKS_MCP_HOME: library, BOOKS_MCP_EMBEDDER: "fake", MODE: "", BOOKS_MCP_LOCK_WAIT_MS: "300" },
+  });
 
 // For a command that has to succeed.
 function printed(library: string, script: string, ...args: string[]): string {
@@ -267,7 +273,7 @@ test("while another process holds the writer lock, nothing is written", async (t
   const holder = await secondProcess(t, "lock", join(library, "db", "writer.lock"));
   const hash = sha256(indexOf(library));
 
-  for (const result of [migrate(library), embed(library)]) {
+  for (const result of [migrate(library), embedWithShortWait(library)]) {
     assert.equal(result.status, 1);
     assert.match(result.stderr, /another process is writing to the library/);
   }
