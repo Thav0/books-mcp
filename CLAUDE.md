@@ -32,6 +32,12 @@ pnpm test                             # a small invented library with a fake emb
 node src/cli.ts migrate [--dry-run]   # adds the catalog tables to a library made before them, after a backup
 node src/cli.ts backup
 node src/cli.ts restore [name]        # with no name it lists the backups
+node src/cli.ts import <file> --shelf <id> [--dry-run]   # a job up to review, or only the quality report
+node src/cli.ts jobs                  # every job, and whether it is live
+node src/cli.ts jobs resume <id>
+node src/cli.ts jobs cancel <id>
+node src/cli.ts promote <id>          # only on a test library until the guard exists
+node src/cli.ts discard <id>
 node src/ingest/chunk.ts [slug]
 node src/ingest/embed.ts [slug]       # step 3a
 node src/query.ts "question" [shelf or book]   # shelf: product, posthog, system-design, grokking, typescript, ai, inventory-pricing

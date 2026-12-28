@@ -105,7 +105,23 @@ Last, the source needs a shelf. The shelves and the sources are rows in the inde
 
 A library made by an earlier version has no such tables yet. `node src/cli.ts migrate` adds them from that example file, after it has made a checked backup in `data/backups/`, and `node src/cli.ts migrate --dry-run` shows first what it would do. `node src/cli.ts backup` makes a backup at any time. `node src/cli.ts restore` lists the backups, and with the name of one it brings that one back.
 
-The command that adds a new source with its shelf is the next step of the work in progress. Until it lands, `embed` stops for a slug that has no row in `sources`.
+### Import a source as a job
+
+A new source and its shelf are added with `import`, which runs the file through every stage as a job:
+
+```bash
+node src/cli.ts import my-book.md --shelf my-shelf --dry-run   # the quality report only, nothing is kept
+node src/cli.ts import my-book.md --shelf my-shelf             # a job that runs up to review
+node src/cli.ts jobs                                           # every job, its state, and whether it is live
+node src/cli.ts jobs resume <job id>                           # goes on with a job that stopped
+node src/cli.ts jobs cancel <job id>                           # stops a queued or running job
+node src/cli.ts promote <job id>                               # puts the source into the live index, after a backup
+node src/cli.ts discard <job id>                               # throws the job away
+```
+
+A job waits in review and changes nothing in the live index until it is promoted. `promote` works only on a test library until the guard exists, the check that measures an import before it goes live, so on a real library it refuses and changes nothing.
+
+The scripts in `src/ingest/` still serve the sources that were made before the jobs. `embed` stops for a slug that has no row in `sources`, and for a source that an import job made.
 
 ## Use it from Claude Code
 
@@ -167,7 +183,7 @@ src/db.ts               the index file: schema, write lock, copy and replace
 src/catalog.ts          the shelves and the sources, read from the index
 src/search.ts           vector, full-text and hybrid search, shared by the server and the terminal
 src/server.ts           the entry of the MCP server, and src/mcp.ts its tools, one per shelf
-src/cli.ts              migrate, backup and restore
+src/cli.ts              migrate, backup, restore, and the import jobs with promote and discard
 src/query.ts            search from the terminal
 src/eval.ts             recall check against the golden questions
 src/snapshot.ts         save and compare ranked results before and after a change
