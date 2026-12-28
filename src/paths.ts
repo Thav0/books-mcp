@@ -14,6 +14,7 @@ export const DATA_TMP = resolve(LIBRARY, "tmp");
 export const DATA_CHUNKS = resolve(LIBRARY, "chunks");
 export const DATA_DB = resolve(LIBRARY, "db");
 export const DATA_SNAPSHOTS = resolve(LIBRARY, "snapshots");
+export const DATA_EXPERIMENTS = resolve(LIBRARY, "experiments");
 
 // The data folder of a checkout keeps its questions in the committed eval folder beside it. Any other
 // library carries its own questions. The folder decides and not the variable, so a second checkout can

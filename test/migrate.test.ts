@@ -315,7 +315,8 @@ test("the eval, the snapshot tool and query.ts print the same before and after",
   const library = await legacyLibrary(t);
   const question = "Who trims lantern wick when foghorn sounds?";
   const read = () => ({
-    eval: printed(library, "src/eval.ts"),
+    // The last line counts the query vectors that an earlier run left behind, so it is not the same twice.
+    eval: printed(library, "src/eval.ts").replace(/^query vectors: .*$/m, ""),
     shelf: printed(library, "src/query.ts", question, "product"),
     book: printed(library, "src/query.ts", "depot headway terminus", "lean-analytics"),
   });

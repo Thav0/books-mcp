@@ -7,6 +7,9 @@ import { FIXTURE_MARKER, isFixtureLibrary, LIBRARY } from "./paths.ts";
 export const MODEL = "nomic-ai/nomic-embed-text-v1.5";
 export const DIMENSIONS = 768;
 
+// Where the model runs. Another device can give other vectors, so whatever keeps a vector records it.
+export const EMBED_DEVICE = "cpu";
+
 const LIBRARY_PACKAGE = "@huggingface/transformers";
 const DTYPE = "q8";
 const DOC_PREFIX = "search_document: ";
