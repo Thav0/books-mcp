@@ -1,0 +1,101 @@
+[
+  {
+    "headings": [
+      "Summit Diary",
+      "Part 1",
+      "Hut bookings"
+    ],
+    "id": "ai-evals-course-lectures#0",
+    "textSha256": "f9327bc0dd2e5a7ad963a360d91354de65bcafc818cb041c962300441cf0a545",
+    "timestamp": null,
+    "tokens": 181
+  },
+  {
+    "headings": [
+      "Summit Diary",
+      "Part 1",
+      "Snow poles"
+    ],
+    "id": "ai-evals-course-lectures#1",
+    "textSha256": "8a5b0cf52af71de2f3c7d9d84cf788f18efef457c041cec57f86d8f050c10b05",
+    "timestamp": null,
+    "tokens": 176
+  },
+  {
+    "headings": [
+      "Summit Diary",
+      "Part 1",
+      "Radio checks"
+    ],
+    "id": "ai-evals-course-lectures#2",
+    "textSha256": "86b93b8ad75e4af20662ad4a38e81eade460972c3cd406db6a6ad33fb86f4891",
+    "timestamp": null,
+    "tokens": 176
+  },
+  {
+    "headings": [
+      "Summit Diary",
+      "Part 2",
+      "Stove fuel"
+    ],
+    "id": "ai-evals-course-lectures#3",
+    "textSha256": "d0c9dc09125b35b000b4ecb5898ebeb5db3a6328e21caeada18ba4f8e598fa4d",
+    "timestamp": null,
+    "tokens": 176
+  },
+  {
+    "headings": [
+      "Summit Diary",
+      "Part 2",
+      "Water melting"
+    ],
+    "id": "ai-evals-course-lectures#4",
+    "textSha256": "fb83f128a48ceebf0f7365a9930b570a7604a453542361e4bb30a24ed07c773b",
+    "timestamp": null,
+    "tokens": 175
+  },
+  {
+    "headings": [
+      "Summit Diary",
+      "Part 2",
+      "Boot drying"
+    ],
+    "id": "ai-evals-course-lectures#5",
+    "textSha256": "b0453da3f8d848cbb1bd862461abad461da26c476f37f1eef825cfafca61e61b",
+    "timestamp": null,
+    "tokens": 168
+  },
+  {
+    "headings": [
+      "Summit Diary",
+      "Part 3",
+      "Avalanche drills"
+    ],
+    "id": "ai-evals-course-lectures#6",
+    "textSha256": "1ab0c577d50847c02c9ef96bba6ece06944911186fd7f971f68ec286814d93b1",
+    "timestamp": null,
+    "tokens": 172
+  },
+  {
+    "headings": [
+      "Summit Diary",
+      "Part 3",
+      "Guest register"
+    ],
+    "id": "ai-evals-course-lectures#7",
+    "textSha256": "e2f4d054af97e17cc69aeb3c5e40cca5bf077695f170b5adb93d7d858b1121ab",
+    "timestamp": null,
+    "tokens": 182
+  },
+  {
+    "headings": [
+      "Summit Diary",
+      "Part 3",
+      "Mule supplies"
+    ],
+    "id": "ai-evals-course-lectures#8",
+    "textSha256": "9ea077e10ede9ee8910916a46b86468915163847b15491d993666eaadc79e192",
+    "timestamp": null,
+    "tokens": 166
+  }
+]

@@ -1,0 +1,101 @@
+[
+  {
+    "headings": [
+      "Valley Almanac",
+      "Part 1",
+      "Orchard irrigation"
+    ],
+    "id": "inspired#0",
+    "textSha256": "f6ca82f7473dbaea4509fbfcf6c35725a45fad9b20f335588c44659619a5ee5f",
+    "timestamp": null,
+    "tokens": 168
+  },
+  {
+    "headings": [
+      "Valley Almanac",
+      "Part 1",
+      "Grafting knives"
+    ],
+    "id": "inspired#1",
+    "textSha256": "c2999795dc1e7c1414e256b2b1979188ffa4d1ec7b50b5068ef0bd2fc13f7e12",
+    "timestamp": null,
+    "tokens": 177
+  },
+  {
+    "headings": [
+      "Valley Almanac",
+      "Part 1",
+      "Frost watch"
+    ],
+    "id": "inspired#2",
+    "textSha256": "bb068d8e0838ea743d4ab8af59468be2694f81fa4b86773375367bd641aca2f5",
+    "timestamp": null,
+    "tokens": 186
+  },
+  {
+    "headings": [
+      "Valley Almanac",
+      "Part 2",
+      "Bee hives"
+    ],
+    "id": "inspired#3",
+    "textSha256": "91ba8cc6e363080c10a5f7cfd9d97eab49b9b1659627b37b912ee83ff1076053",
+    "timestamp": null,
+    "tokens": 168
+  },
+  {
+    "headings": [
+      "Valley Almanac",
+      "Part 2",
+      "Fruit crates"
+    ],
+    "id": "inspired#4",
+    "textSha256": "c3ad0e42bf343166ea67188490fada5c0f76e6bc624b9d3df7261f3512d8fea8",
+    "timestamp": null,
+    "tokens": 169
+  },
+  {
+    "headings": [
+      "Valley Almanac",
+      "Part 2",
+      "Cider pressing"
+    ],
+    "id": "inspired#5",
+    "textSha256": "bdeaaae7142bcfea32609a011166e85c4589b8d7f082717cf967375f1d84962a",
+    "timestamp": null,
+    "tokens": 167
+  },
+  {
+    "headings": [
+      "Valley Almanac",
+      "Part 3",
+      "Pruning ladders"
+    ],
+    "id": "inspired#6",
+    "textSha256": "21f79cf1651f8f5bc4a415827f8a65b4f51485550fbc8171af0e0567c16b8ffb",
+    "timestamp": null,
+    "tokens": 172
+  },
+  {
+    "headings": [
+      "Valley Almanac",
+      "Part 3",
+      "Soil samples"
+    ],
+    "id": "inspired#7",
+    "textSha256": "0991d076e7e25a26b2462bc81ee4a13737b0070b672c0a2918ff9f254586ebc7",
+    "timestamp": null,
+    "tokens": 169
+  },
+  {
+    "headings": [
+      "Valley Almanac",
+      "Part 3",
+      "Scarecrow repairs"
+    ],
+    "id": "inspired#8",
+    "textSha256": "0261dd69eef87a49153afaa2fb77403bce08874a1daa833ff8ff514dc1efc5fa",
+    "timestamp": null,
+    "tokens": 166
+  }
+]

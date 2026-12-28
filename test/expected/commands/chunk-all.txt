@@ -1,0 +1,6 @@
+ai-engineering: 10 chunks, avg 239 tokens, max 654
+ai-evals-course-lectures: 9 chunks, avg 175 tokens, max 182
+inspired: 9 chunks, avg 171 tokens, max 186
+lean-analytics: 9 chunks, avg 177 tokens, max 188
+shape-up: 10 chunks, avg 246 tokens, max 800
+the-ai-playbook: 9 chunks, avg 152 tokens, max 177

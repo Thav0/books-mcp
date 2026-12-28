@@ -1,0 +1,51 @@
+A local library of books and courses, searched with one tool per shelf. Each result is a passage with its book and chapter path, so cite them. Search here before answering from memory when a question touches one of these subjects. To search one book only, pass its slug (in brackets below) as `book`.
+
+search_product_knowledge (product shelf):
+- Shape Up, Ryan Singer [shape-up]
+- Inspired, Marty Cagan [inspired]
+- Escaping the Build Trap, Melissa Perri [escaping-the-build-trap]
+- Continuous Discovery Habits, Teresa Torres [continuous-discovery-habits]
+- Lean Analytics, Alistair Croll and Benjamin Yoskovitz (audiobook transcript) [lean-analytics]
+
+search_posthog_knowledge (posthog shelf):
+- PostHog docs: product analytics (events, identify, trends, funnels, retention, paths, lifecycle, stickiness, cohorts, dashboards), experiments (metrics, sample size, Bayesian and frequentist statistics, CUPED, holdouts) and feature flags (rollouts, testing) (54 pages, fetched 2026-11-15 from github.com/PostHog/posthog.com) [posthog-docs]
+- PostHog's product engineering articles: 35 Product Engineers essays (metrics, A/B testing, personas, user interviews, activation, retention, growth), 6 pages on what a product engineer is, and 36 Product for Engineers newsletter posts (77 pages, fetched 2026-11-15 from github.com/PostHog/posthog.com) [posthog-product-engineers]
+
+search_system_design_knowledge (system-design shelf):
+- System Design Interview, Alex Xu [system-design-interview]
+- Designing Data-Intensive Applications, Martin Kleppmann [designing-data-intensive-applications]
+- Software Architecture: The Hard Parts, Neal Ford, Mark Richards, Pramod Sadalage, Zhamak Dehghani [software-architecture-the-hard-parts]
+- Fundamentals of Software Architecture, Mark Richards and Neal Ford [fundamentals-of-software-architecture]
+- Building Evolutionary Architectures, Neal Ford, Rebecca Parsons, Patrick Kua [building-evolutionary-architectures]
+
+search_grokking_knowledge (grokking shelf):
+- Grokking the System Design Interview, DesignGurus course (65 lessons) [grokking-system-design-interview]
+
+search_typescript_knowledge (typescript shelf):
+- Node.js Design Patterns, 3rd edition, Mario Casciaro and Luciano Mammino (2020) [nodejs-design-patterns]
+- The Conscious Node (2026), production Node.js practices [the-conscious-node]
+- Frontend Architecture for Design Systems, Micah Godbolt (a third-party chapter summary with quizzes, not the full book) [frontend-architecture-for-design-systems]
+- Advanced React: Deep Dives, Investigations, Performance Patterns and Techniques, Nadia Makarevich (2023) [advanced-react]
+- Web Performance Fundamentals: A Frontend Developer's Guide to Profile and Optimize React Web Apps, Nadia Makarevich (2025) [web-performance-fundamentals]
+- Building Large Scale Web Apps: A React Field Guide, Addy Osmani and Hassan Djirdeh (2024) [building-large-scale-web-apps]
+- Building Micro-Frontends: Distributed Systems for the Frontend, 2nd edition, Luca Mezzalira (2025) [building-micro-frontends]
+- Frontend System Design Essentials, Juntao Qiu, the course book (22 chapters and 2 case studies) [frontend-system-design-essentials]
+- Frontend System Design Essentials, Juntao Qiu, the course videos (transcripts of 47 lessons) [frontend-system-design-essentials-videos]
+- web.dev, Google: Core Web Vitals, rendering performance, long tasks, web workers, fonts and images (14 official web pages, CC BY 4.0, fetched 2026-11-14) [web-dev]
+- MDN Web Docs, Mozilla: Web Workers, the JavaScript execution model and event loop, IndexedDB, storage quotas, the critical rendering path, Intersection Observer, scroll anchoring (8 web pages, CC BY-SA 2.5, fetched 2026-11-14) [mdn-web-docs]
+- Chrome for Developers, Google: the DevTools Performance panel reference, Long Animation Frames, memory problems, how a browser renders a page, prerendering (5 web pages, CC BY 4.0, fetched 2026-11-14) [chrome-for-developers]
+- react.dev, the official React docs: React Compiler, useTransition, useDeferredValue, React Performance Tracks and the React 19.3 release post (5 web pages, CC BY 4.0, fetched 2026-11-14) [react-dev]
+- OWASP Cheat Sheet Series: Cross Site Scripting Prevention, Cross-Site Request Forgery Prevention, Content Security Policy (3 web pages, CC BY-SA 4.0, fetched 2026-11-14) [owasp-cheat-sheets]
+- Frontend System Design Fundamentals, Evgenii Ray, Frontend Masters course slides (2024), slides and not a book, 8 sections, copyrighted, local use only [fem-frontend-system-design]
+
+search_ai_knowledge (ai shelf):
+- The AI Playbook: Mastering the Rare Art of Machine Learning Deployment, Eric Siegel (2024) [the-ai-playbook]
+- AI Engineering: Building Applications with Foundation Models, Chip Huyen (2025) [ai-engineering]
+- AI Evals For Engineers & PMs, Hamel Husain and Shreya Shankar, Maven course (July-August 2025): the course reader, Application-Centric AI Evals for Engineers and Technical PMs (163 pages, 11 chapters), copyrighted, local use only [ai-evals-course-reader]
+- AI Evals For Engineers & PMs, Hamel Husain and Shreya Shankar, Maven course (July-August 2025): the 8 lectures as Whisper transcripts (lesson 3 partial), copyrighted, local use only [ai-evals-course-lectures]
+- AI Evals For Engineers & PMs, Hamel Husain and Shreya Shankar, Maven course (July-August 2025): slides with speaker notes of 7 lectures (the lesson 7 deck is missing), copyrighted, local use only [ai-evals-course-slides]
+- AI Evals For Engineers & PMs, Hamel Husain and Shreya Shankar, Maven course (July-August 2025): 12 guest talks, 7 office hours and 10 tool workshop recordings (Braintrust, Phoenix, LangSmith) as Whisper transcripts, copyrighted, local use only [ai-evals-course-sessions]
+
+search_inventory_pricing_knowledge (inventory-pricing shelf):
+- Inventory Optimization: Models and Simulations, Nicolas Vandeput (2020) [inventory-optimization]
+- Pricing and Revenue Optimization, 2nd edition, Robert L. Phillips (2021) [pricing-and-revenue-optimization]

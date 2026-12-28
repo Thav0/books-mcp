@@ -1,0 +1,2 @@
+# Tests compare recorded files byte for byte, so a Windows checkout must not turn line ends into CRLF.
+* text=auto eol=lf

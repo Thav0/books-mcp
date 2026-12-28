@@ -1,0 +1,101 @@
+[
+  {
+    "headings": [
+      "Night Line Talks",
+      "Part 1",
+      "Tram timetables"
+    ],
+    "id": "lean-analytics#0",
+    "textSha256": "4f4dc5465e37632f54f7898a3df2086312412f63755a13a7ba24cf0c9c5d9bdc",
+    "timestamp": "00:01:10",
+    "tokens": 183
+  },
+  {
+    "headings": [
+      "Night Line Talks",
+      "Part 1",
+      "Overhead wires"
+    ],
+    "id": "lean-analytics#1",
+    "textSha256": "c2224f4552d3925e8e351af85c65f1b3ee4d7ba8b7e8ef24e61dc9eff423a0a6",
+    "timestamp": "00:05:55",
+    "tokens": 188
+  },
+  {
+    "headings": [
+      "Night Line Talks",
+      "Part 1",
+      "Rail grinding"
+    ],
+    "id": "lean-analytics#2",
+    "textSha256": "1f2ef4e31e2e0c66dd518f7cdca23017574bd146db747f0d345c30a9e01228c3",
+    "timestamp": "00:10:40",
+    "tokens": 183
+  },
+  {
+    "headings": [
+      "Night Line Talks",
+      "Part 2",
+      "Driver rosters"
+    ],
+    "id": "lean-analytics#3",
+    "textSha256": "e96067759d29dc4e590cdeb7d08ad699cfe74ac16856119a5d692cbadff43f05",
+    "timestamp": "00:15:25",
+    "tokens": 180
+  },
+  {
+    "headings": [
+      "Night Line Talks",
+      "Part 2",
+      "Stop shelters"
+    ],
+    "id": "lean-analytics#4",
+    "textSha256": "248b4153107cc24b0f5b28d1d1e99f20caffb4efcd55b076773871f633cd1600",
+    "timestamp": "00:20:10",
+    "tokens": 170
+  },
+  {
+    "headings": [
+      "Night Line Talks",
+      "Part 2",
+      "Lost property"
+    ],
+    "id": "lean-analytics#5",
+    "textSha256": "eecf2f75469020e47714c61548ba2855af1d57df076dae6482cdc9ea8c5266dc",
+    "timestamp": "00:24:55",
+    "tokens": 176
+  },
+  {
+    "headings": [
+      "Night Line Talks",
+      "Part 3",
+      "Points switching"
+    ],
+    "id": "lean-analytics#6",
+    "textSha256": "7a3c62df5c05f14f7df5c11ca4d332f52ebf9086725c87125419089913fa1fde",
+    "timestamp": "00:29:40",
+    "tokens": 174
+  },
+  {
+    "headings": [
+      "Night Line Talks",
+      "Part 3",
+      "Sand boxes"
+    ],
+    "id": "lean-analytics#7",
+    "textSha256": "31a4b770b5d63d3b75a0ac97c4f4a1550cade370096fac2604eda263086388e9",
+    "timestamp": "00:34:25",
+    "tokens": 175
+  },
+  {
+    "headings": [
+      "Night Line Talks",
+      "Part 3",
+      "Bell codes"
+    ],
+    "id": "lean-analytics#8",
+    "textSha256": "4d07051b693b9c94e25d23cc5b2b824164aaf74c1aec27e5c486cba3b5148f0c",
+    "timestamp": "00:39:10",
+    "tokens": 166
+  }
+]

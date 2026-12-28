@@ -1,0 +1,112 @@
+[
+  {
+    "headings": [
+      "Harbour Notebook",
+      "Part 1",
+      "Lighthouse logs"
+    ],
+    "id": "shape-up#0",
+    "textSha256": "dc00cd3c40263aa803b0dcdc1da722efc08b3aef35da9ab8d6fe1d666aeb7771",
+    "timestamp": null,
+    "tokens": 173
+  },
+  {
+    "headings": [
+      "Harbour Notebook",
+      "Part 1",
+      "Mooring ropes"
+    ],
+    "id": "shape-up#1",
+    "textSha256": "8e8c87ee57596f26e4aefbeb9990c7a66e4e05de553ffec79313988317a64371",
+    "timestamp": null,
+    "tokens": 171
+  },
+  {
+    "headings": [
+      "Harbour Notebook",
+      "Part 1",
+      "Tide tables"
+    ],
+    "id": "shape-up#2",
+    "textSha256": "e0e4bbf8d6aced06b984ec8d1b35e389e893c1cd4e47754467efceeca1e3d015",
+    "timestamp": null,
+    "tokens": 800
+  },
+  {
+    "headings": [
+      "Harbour Notebook",
+      "Part 1",
+      "Tide tables"
+    ],
+    "id": "shape-up#3",
+    "textSha256": "8238b89ad577ead5428eb4ef2af5b37a5a0f025b022d7ee060cf943dd939417f",
+    "timestamp": null,
+    "tokens": 282
+  },
+  {
+    "headings": [
+      "Harbour Notebook",
+      "Part 2",
+      "Buoy painting"
+    ],
+    "id": "shape-up#4",
+    "textSha256": "c9fac01692e27cca0ef06ed6925f530968b8f5d906b6607f693663910a157e96",
+    "timestamp": null,
+    "tokens": 175
+  },
+  {
+    "headings": [
+      "Harbour Notebook",
+      "Part 2",
+      "Signal flags"
+    ],
+    "id": "shape-up#5",
+    "textSha256": "9e24ec226ad19c7f7391564ab79cf55d3b7da0997143f756dc52efbbf11068ec",
+    "timestamp": null,
+    "tokens": 182
+  },
+  {
+    "headings": [
+      "Harbour Notebook",
+      "Part 2",
+      "Ferry tickets"
+    ],
+    "id": "shape-up#6",
+    "textSha256": "9a74a7a9d2bb0c478c8e927c43990e636ba2fdcf118d9d3c0ecf05a245400140",
+    "timestamp": null,
+    "tokens": 172
+  },
+  {
+    "headings": [
+      "Harbour Notebook",
+      "Part 3",
+      "Net mending"
+    ],
+    "id": "shape-up#7",
+    "textSha256": "a40665ac4bebcbda6d072a615948ff0ed01d5e221aa619b61a3d2e5af0f7ee1f",
+    "timestamp": null,
+    "tokens": 164
+  },
+  {
+    "headings": [
+      "Harbour Notebook",
+      "Part 3",
+      "Ice storage"
+    ],
+    "id": "shape-up#8",
+    "textSha256": "4d5ef6fd80cbd103c4ba5c89cf06e190586054d2f614e71472657c3c6e14f1fe",
+    "timestamp": null,
+    "tokens": 176
+  },
+  {
+    "headings": [
+      "Harbour Notebook",
+      "Part 3",
+      "Crane upkeep"
+    ],
+    "id": "shape-up#9",
+    "textSha256": "1085a62a5b51b15598ca25d06695efdc1968589bc35cfa4bc01c7c6372f5bc1e",
+    "timestamp": null,
+    "tokens": 166
+  }
+]

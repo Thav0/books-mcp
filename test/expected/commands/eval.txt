@@ -1,0 +1,4 @@
+vector: recall@5 = 11/12 (product 6/6, ai 5/6)
+  miss: paraffin canister soot
+hybrid: recall@5 = 11/12 (product 6/6, ai 5/6)
+  miss: paraffin canister soot
