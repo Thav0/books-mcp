@@ -121,7 +121,10 @@ test("a worker whose parent is killed stops, and its job can be resumed", async 
   const deadline = performance.now() + 5000;
   while (!lockIsFree() && performance.now() < deadline) await sleep(50);
   assert.equal(lockIsFree(), true);
-  assert.equal(getJob(db, job.id)!.state, "interrupted");
+  // Windows ends a worker together with the parent that started it, so the worker cannot say anything and
+  // its job still reads running. The next holder of the runner lock marks it, as after any killed worker.
+  const expected = process.platform === "win32" ? ["running", "interrupted"] : ["interrupted"];
+  assert.ok(expected.includes(getJob(db, job.id)!.state), getJob(db, job.id)!.state);
   const again = await runJobProcess(library.dir, job.id);
   assert.deepEqual(again.result, { state: "review" }, again.stderr);
 });

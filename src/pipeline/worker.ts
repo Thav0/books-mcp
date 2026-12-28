@@ -64,7 +64,8 @@ function progressLines() {
 
 async function runClaimed(db: Db, jobId: string): Promise<number> {
   const abort = new AbortController();
-  // The end of stdin means that the parent is gone, and a worker without one must not go on. A stage hears
+  // The end of stdin means that the parent is gone, and a worker without one must not go on. Windows ends
+  // the worker itself in that case, together with its parent, so this is for the other systems. A stage hears
   // the signal at its next step. For one that does not, the process ends anyway: every stage can be killed
   // at any point and resumed, and the next holder of the runner lock marks the job as interrupted.
   const orphaned = () => {

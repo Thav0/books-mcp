@@ -167,7 +167,9 @@ export async function waitForWriterLock(): Promise<{ release(): void }> {
   }
 }
 
-// A lock on a small SQLite file of its own. It throws `taken` when another process holds the file.
+// A lock on a small SQLite file of its own. It throws `taken` when another process holds the file. The
+// caller keeps what this returns until it lets go: a garbage collection closes a database that nothing
+// refers to, and the lock goes with it.
 export function acquireFileLock(file: string, taken: Error): { release(): void } {
   mkdirSync(dirname(file), { recursive: true });
   // No busy timeout: a waiting process is blocked, and it could block the very write it waits for.
