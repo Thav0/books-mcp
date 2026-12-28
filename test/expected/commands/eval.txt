@@ -2,3 +2,14 @@ vector: recall@5 = 11/12 (product 6/6, ai 5/6)
   miss: paraffin canister soot
 hybrid: recall@5 = 11/12 (product 6/6, ai 5/6)
   miss: paraffin canister soot
+hit@1 | recall@5 | MRR@5
+  vector product: 6/6 | 6/6 | 1.000
+  vector ai: 5/6 | 5/6 | 0.833
+  vector all: 11/12 | 11/12 | 0.917
+  hybrid product: 6/6 | 6/6 | 1.000
+  hybrid ai: 5/6 | 5/6 | 0.833
+  hybrid all: 11/12 | 11/12 | 0.917
+verdicts
+  vector, wrong label: paraffin canister soot
+  hybrid, wrong label: paraffin canister soot
+query vectors: 12 from the cache, 12 embedded

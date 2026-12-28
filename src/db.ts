@@ -285,6 +285,48 @@ export function openAppDatabase(file: string = APP_DB_PATH, timeout: number = BU
       kind text not null,
       data_json text not null
     );
+    create table if not exists query_vectors (
+      key text primary key,
+      vector blob not null,
+      created_at text not null
+    );
+    create table if not exists eval_runs (
+      id integer primary key,
+      at text not null,
+      trigger text not null,
+      model text not null,
+      dtype text not null,
+      package_version text not null,
+      questions_sha256 text not null,
+      change_id text not null,
+      counted integer not null,
+      not_counted integer not null,
+      metrics_json text not null,
+      pinned integer not null default 0
+    );
+    create table if not exists eval_results (
+      run_id integer not null,
+      mode text not null,
+      position integer not null,
+      question text not null,
+      book text not null,
+      heading text,
+      shelf text,
+      rank integer,
+      verdict text,
+      top_json text not null,
+      primary key (run_id, mode, position)
+    );
+    create table if not exists proposed_questions (
+      id integer primary key,
+      at text not null,
+      client_name text,
+      question text not null,
+      book text not null,
+      heading text,
+      note text,
+      state text not null default 'proposed'
+    );
   `);
   return db;
 }
