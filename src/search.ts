@@ -13,7 +13,7 @@ export type Hit = {
 type Row = { id: string; book: string; headings: string; text: string; timestamp: string | null; distance: number };
 
 // A query vector from another model finds nothing and raises no error, so the index is asked first.
-function assertSameProfile(db: Db): void {
+export function assertSameProfile(db: Db): void {
   const meta = readMeta(db);
   // A library made before the catalog tables has no meta table, so there is nothing to compare.
   if (!Object.keys(meta).length) return;

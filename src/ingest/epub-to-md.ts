@@ -48,29 +48,42 @@ function cleanMarkdown(markdown: string): string {
     .concat("\n");
 }
 
-async function main(inputPath: string): Promise<void> {
-  const slug = basename(inputPath, ".epub");
-  const fixedEpubPath = resolve(DATA_TMP, `${slug}.fixed.epub`);
-  const outputPath = resolve(DATA_MARKDOWN, `${slug}.md`);
+// The rewritten copy that pandoc reads goes into workDir, and onRewrite is called for each html file
+// whose headings changed.
+export async function epubToMarkdown(
+  inputPath: string,
+  workDir: string,
+  onRewrite?: () => void,
+  signal?: AbortSignal,
+): Promise<string> {
+  const fixedEpubPath = resolve(workDir, `${basename(inputPath, ".epub")}.fixed.epub`);
 
   const zip = new AdmZip(inputPath);
-  let rewritten = 0;
   for (const entry of zip.getEntries()) {
     if (!/\.x?html?$/.test(entry.entryName)) continue;
     const html = entry.getData().toString("utf8");
     const fixed = promoteHeadings(html);
-    if (fixed !== html) rewritten++;
+    if (fixed !== html) onRewrite?.();
     zip.updateFile(entry, Buffer.from(fixed, "utf8"));
   }
 
-  await mkdir(DATA_TMP, { recursive: true });
-  await mkdir(DATA_MARKDOWN, { recursive: true });
+  await mkdir(workDir, { recursive: true });
   zip.writeZip(fixedEpubPath);
 
   const { stdout } = await run("pandoc", [fixedEpubPath, "-t", "gfm-raw_html", "--wrap=none"], {
     maxBuffer: 64 * 1024 * 1024,
+    // An aborted signal stops pandoc, and the call throws.
+    signal,
   });
-  await writeFile(outputPath, cleanMarkdown(stdout));
+  return cleanMarkdown(stdout);
+}
+
+async function main(inputPath: string): Promise<void> {
+  const outputPath = resolve(DATA_MARKDOWN, `${basename(inputPath, ".epub")}.md`);
+  let rewritten = 0;
+  const markdown = await epubToMarkdown(inputPath, DATA_TMP, () => rewritten++);
+  await mkdir(DATA_MARKDOWN, { recursive: true });
+  await writeFile(outputPath, markdown);
 
   console.log(`rewrote ${rewritten} html files, wrote ${outputPath}`);
 }

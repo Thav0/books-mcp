@@ -11,6 +11,10 @@ export const CATALOG_EXPORT_PATH = resolve(LIBRARY, "catalog.json");
 
 const KINDS = ["book", "course", "web", "transcript", "notes"] as const;
 const SLUG = /^[a-z0-9-]+$/;
+// A slug is the start of file names, and a file name has a limit of about 255 bytes.
+const SLUG_MAX = 100;
+// Windows keeps these names for devices, whatever comes after the dot.
+const DEVICE_NAME = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/;
 
 export type SourceKind = (typeof KINDS)[number];
 export type Shelf = { id: string; toolName: string; title: string; description: string; position: number; guarded: boolean };
@@ -145,11 +149,17 @@ export function addShelf(db: Db, shelf: Omit<Shelf, "position">): void {
   ).run(shelf.id, shelf.toolName, shelf.title, shelf.description, Number(shelf.guarded));
 }
 
-export function addSource(db: Db, source: Source): void {
-  // The slug becomes part of file names and of every chunk id.
-  if (!SLUG.test(source.slug)) {
-    throw new Error(`a slug holds only lowercase letters, digits and hyphens, not "${source.slug}"`);
+// The slug becomes part of file names and of every chunk id.
+export function assertSlug(slug: string): void {
+  if (!SLUG.test(slug)) throw new Error(`a slug holds only lowercase letters, digits and hyphens, not "${slug}"`);
+  if (slug.length > SLUG_MAX) {
+    throw new Error(`a slug has at most ${SLUG_MAX} characters, and "${slug.slice(0, 20)}..." has ${slug.length}`);
   }
+  if (DEVICE_NAME.test(slug)) throw new Error(`"${slug}" is the name of a device on Windows and cannot be a slug`);
+}
+
+export function addSource(db: Db, source: Source): void {
+  assertSlug(source.slug);
   if (!db.prepare("select 1 from shelves where id = ?").get(source.shelfId)) {
     throw new Error(`there is no shelf "${source.shelfId}"`);
   }

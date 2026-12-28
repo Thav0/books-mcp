@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, renameSync, rmSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { backup, DatabaseSync } from "node:sqlite";
 import * as sqliteVec from "sqlite-vec";
-import { DATA_DB } from "./paths.ts";
+import { DATA_DB, isFixtureLibrary } from "./paths.ts";
 import { DIMENSIONS, type EmbedProfile } from "./embedding.ts";
 
 export type Db = DatabaseSync;
@@ -134,6 +135,40 @@ export function enableWal(db: Db): string {
 export class WriterLockTaken extends Error {}
 
 export function acquireWriterLock(file: string = WRITER_LOCK_PATH): { release(): void } {
+  return acquireFileLock(
+    file,
+    new WriterLockTaken(
+      `another process is writing to the library (${file} is locked). Wait until it ends, then run this again.`,
+    ),
+  );
+}
+
+const LOCK_RETRY_MS = 200;
+const LOCK_WAIT_MS = 60_000;
+
+// A test of the refusal cannot wait a minute. Read on a fixture library only, like the kill points.
+function lockWaitMs(): number {
+  const shortened = process.env.BOOKS_MCP_LOCK_WAIT_MS;
+  return shortened && isFixtureLibrary() ? Number(shortened) : LOCK_WAIT_MS;
+}
+
+// For a command that would lose its work when the lock is taken. Every holder is done in seconds, and one
+// that died has let go already. It never blocks the process, so a second writer in the same process can
+// wait here while the first one works.
+export async function waitForWriterLock(): Promise<{ release(): void }> {
+  const deadline = performance.now() + lockWaitMs();
+  for (;;) {
+    try {
+      return acquireWriterLock();
+    } catch (error) {
+      if (!(error instanceof WriterLockTaken) || performance.now() >= deadline) throw error;
+      await sleep(LOCK_RETRY_MS);
+    }
+  }
+}
+
+// A lock on a small SQLite file of its own. It throws `taken` when another process holds the file.
+export function acquireFileLock(file: string, taken: Error): { release(): void } {
   mkdirSync(dirname(file), { recursive: true });
   // No busy timeout: a waiting process is blocked, and it could block the very write it waits for.
   const db = new DatabaseSync(file, { timeout: 0 });
@@ -144,9 +179,7 @@ export function acquireWriterLock(file: string = WRITER_LOCK_PATH): { release():
     db.close();
     // 5 is SQLITE_BUSY, and the low byte holds it in the extended codes too.
     if ((((error as { errcode?: number }).errcode ?? 0) & 0xff) !== 5) throw error;
-    throw new WriterLockTaken(
-      `another process is writing to the library (${file} is locked). Wait until it ends, then run this again.`,
-    );
+    throw taken;
   }
   return {
     release() {
@@ -226,6 +259,29 @@ export function openAppDatabase(file: string = APP_DB_PATH, timeout: number = BU
       limit_n integer,
       hits integer not null,
       ms real not null
+    );
+    create table if not exists jobs (
+      id text primary key,
+      slug text not null,
+      shelf_id text not null,
+      origin_name text not null,
+      input_path text not null,
+      state text not null,
+      stage text,
+      error text,
+      source_json text not null,
+      shelf_json text,
+      settings_json text not null default '{}',
+      cancel_requested integer not null default 0,
+      created_at text not null,
+      updated_at text not null
+    );
+    create table if not exists job_events (
+      id integer primary key,
+      job_id text not null,
+      at text not null,
+      kind text not null,
+      data_json text not null
     );
   `);
   return db;

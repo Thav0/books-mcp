@@ -9,7 +9,8 @@
   },
   "scripts": {
     "typecheck": "tsc",
-    "test": "node --import ./test/setup.ts --test \"test/*.test.ts\""
+    "test": "node --import ./test/setup.ts --test \"test/*.test.ts\"",
+    "test:slow": "node --import ./test/setup.ts --test \"test/slow/*.test.ts\""
   },
   "devDependencies": {
     "@types/adm-zip": "^0.5.8",
