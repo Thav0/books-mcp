@@ -7,9 +7,13 @@ import { acquireWriterLock, openIndex } from "../../src/db.ts";
 
 const [mode, file] = process.argv.slice(2) as [string, string];
 const say = (line: object) => console.log(JSON.stringify(line));
+// Kept for as long as this process lives: a lock that nothing refers to is let go by the next garbage
+// collection, which closes its database.
+let held: { release(): void } | undefined;
+process.on("exit", () => void held);
 
 if (mode === "lock") {
-  acquireWriterLock(file);
+  held = acquireWriterLock(file);
   say({ ready: true });
   process.stdin.resume();
 } else {
