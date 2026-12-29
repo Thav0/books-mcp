@@ -3,16 +3,13 @@
 import { statSync } from "node:fs";
 import type { Hono } from "hono";
 import { z } from "zod";
-import { booksOf, readCatalog, type Catalog, type Source } from "../../catalog.ts";
+import { readCatalog, type Catalog, type Source } from "../../catalog.ts";
 import { describeConverters } from "../../convert/describe.ts";
-import { changeIdOf, DB_PATH, indexExists, indexState, openDatabase, type Db } from "../../db.ts";
-import { embedQuery } from "../../embedding.ts";
-import { formatPassages } from "../../mcp.ts";
+import { changeIdOf, DB_PATH, indexExists, indexState, type Db } from "../../db.ts";
 import { listJobs } from "../../pipeline/jobs.ts";
 import { listRunMetrics, listRuns, readRun } from "../../quality/eval.ts";
 import { readGolden } from "../../quality/golden.ts";
 import { OVERSIZED_TOKENS, TINY_TOKENS } from "../../quality/report.ts";
-import { assertSameProfile, nearestIds, searchFtsIds, searchHybrid, searchVector, type Hit } from "../../search.ts";
 import { ApiFailure, withIndex, type AppContext } from "../context.ts";
 import type { IndexState } from "../contract/common.ts";
 import type {
@@ -22,13 +19,13 @@ import type {
   ConvertersResponse,
   HeadingNode,
   LibrarySummary,
-  SearchMode,
   SearchResponse,
-  SearchResult,
   ShelfView,
   SourceDetail,
   SourceRow,
 } from "../contract/library.ts";
+import { searchLibrary, type SearchQuery } from "../library-search.ts";
+import { runTask } from "../tasks.ts";
 import { runSummaryOf } from "../views.ts";
 
 const PREVIEW_CHARACTERS = 240;
@@ -327,106 +324,14 @@ function chunkDetail(id: string): ChunkDetail {
   });
 }
 
-// The shelf that was asked for and the sources to search, where no list means the whole library.
-function scopeOf(catalog: Catalog, shelfId: string | undefined, book: string | undefined) {
-  const shelf = catalog.shelves.find((candidate) => candidate.id === shelfId);
-  if (shelfId !== undefined && !shelf) {
-    const ids = catalog.shelves.map((candidate) => candidate.id);
-    throw new ApiFailure(400, "bad-request", "There is no such shelf.", ids);
-  }
-  const valid = shelf ? booksOf(catalog, shelf.id) : catalog.sources.map((source) => source.slug);
-  if (book !== undefined && !valid.includes(book)) {
-    const message = shelf ? "There is no such source on this shelf." : "There is no such source.";
-    throw new ApiFailure(400, "bad-request", message, valid);
-  }
-  return { shelf, books: book !== undefined ? [book] : shelf ? valid : undefined };
-}
-
-// The rows of the text search in their order. No number ranks them, so the score is 0 and it is never shown.
-function textHits(db: Db, ids: string[]): Hit[] {
-  const select = db.prepare("select id, book, headings, text, timestamp from chunks where id = ?");
-  return ids.map((id) => {
-    const row = select.get(id) as Omit<Hit, "headings" | "score"> & { headings: string };
-    return { ...row, headings: JSON.parse(row.headings) as string[], score: 0 };
-  });
-}
-
-// The hits of one mode as a tool call finds them, their places in the two rankings that the hybrid search
-// fuses, and the time of each step.
-async function findHits(db: Db, query: string, mode: SearchMode, limit: number, books: string[] | undefined) {
-  const pool = limit * 4;
+// The embedding model takes several hundred megabytes and cannot be given back, so a search that needs it runs
+// in a process that ends with its answer. The search of the text alone needs no model and stays here.
+async function search(query: SearchQuery, signal: AbortSignal): Promise<SearchResponse> {
+  if (query.mode === "text") return searchLibrary(query);
   const start = performance.now();
-  let vector: Float32Array | null = null;
-  if (mode !== "text") {
-    assertSameProfile(db);
-    vector = await embedQuery(query);
-  }
-  const embedded = performance.now();
-  const near = vector ? nearestIds(db, vector, pool, books) : [];
-  const ranked = performance.now();
-  const textIds = searchFtsIds(db, query, pool, books);
-  const matched = performance.now();
-  const embed = async () => vector!;
-  const hits =
-    mode === "text"
-      ? textHits(db, textIds.slice(0, limit))
-      : await (mode === "hybrid" ? searchHybrid : searchVector)(db, query, limit, books, { embed });
-  const results = hits.map((hit, i): SearchResult => {
-    const place = near.findIndex((entry) => entry.id === hit.id);
-    const textPlace = textIds.indexOf(hit.id);
-    return {
-      rank: i + 1,
-      id: hit.id,
-      slug: hit.book,
-      headings: hit.headings,
-      timestamp: hit.timestamp,
-      text: hit.text,
-      score: mode === "text" ? null : hit.score,
-      vector: place < 0 ? null : { rank: place + 1, similarity: 1 - near[place]!.distance },
-      textRank: textPlace < 0 ? null : textPlace + 1,
-    };
-  });
-  return {
-    hits,
-    results,
-    timings: {
-      embedMs: vector ? embedded - start : 0,
-      vectorMs: vector ? ranked - embedded : 0,
-      textMs: matched - ranked,
-    },
-  };
-}
-
-async function search({ q, shelf: shelfId, book, mode, limit }: z.infer<typeof Search>): Promise<SearchResponse> {
-  const start = performance.now();
-  // Not withIndex, because the search waits for the embedding while the index is open.
-  const db = indexExists() ? openDatabase({ readOnly: true }) : null;
-  try {
-    const { shelf, books } = scopeOf(readCatalog(db), shelfId, book);
-    // An empty index has no table to search, and a shelf without a source has nothing to find.
-    const found =
-      db && indexState(db) !== "empty" && books?.length !== 0
-        ? await findHits(db, q, mode, limit, books)
-        : { hits: [], results: [], timings: { embedMs: 0, vectorMs: 0, textMs: 0 } };
-    // Made by the function that a tool call uses, so these are the blocks that a client gets.
-    const blocks = formatPassages(found.hits);
-    return {
-      query: q,
-      mode,
-      shelfId: shelf?.id ?? null,
-      book: book ?? null,
-      limit,
-      results: found.results,
-      toolCall: shelf
-        ? { name: shelf.toolName, arguments: { query: q, ...(book === undefined ? {} : { book }), limit } }
-        : null,
-      blocks,
-      tokenEstimate: Math.ceil(blocks.join("").length / 4),
-      timings: { ...found.timings, totalMs: performance.now() - start },
-    };
-  } finally {
-    db?.close();
-  }
+  const found = await runTask<SearchResponse>("search", query, signal);
+  const totalMs = performance.now() - start;
+  return { ...found, timings: { ...found.timings, startMs: totalMs - found.timings.totalMs, totalMs } };
 }
 
 export function registerLibraryRoutes(api: Hono, ctx: AppContext): void {
@@ -438,6 +343,8 @@ export function registerLibraryRoutes(api: Hono, ctx: AppContext): void {
     c.json(chunkPage(c.req.param("slug"), Page.parse(c.req.query())) satisfies ChunkPage),
   );
   api.get("/api/chunks/:id", (c) => c.json(chunkDetail(c.req.param("id")) satisfies ChunkDetail));
-  api.get("/api/search", async (c) => c.json((await search(Search.parse(c.req.query()))) satisfies SearchResponse));
+  api.get("/api/search", async (c) =>
+    c.json((await search(Search.parse(c.req.query()), c.req.raw.signal)) satisfies SearchResponse),
+  );
   api.get("/api/converters", async (c) => c.json((await describeConverters()) satisfies ConvertersResponse));
 }

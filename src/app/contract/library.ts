@@ -108,7 +108,9 @@ export type SearchResponse = {
   toolCall: { name: string; arguments: { query: string; book?: string; limit: number } } | null; // null with no shelf
   blocks: string[]; // the text block that the tool returns for each result
   tokenEstimate: number; // the characters of the blocks divided by 4, rounded up
-  timings: { embedMs: number; vectorMs: number; textMs: number; totalMs: number };
+  // A search that embeds the query runs in a process of its own. startMs is what that process took around
+  // the search itself, and it is 0 for a text search. totalMs is all that the request waited.
+  timings: { startMs: number; embedMs: number; vectorMs: number; textMs: number; totalMs: number };
 };
 
 export type ConverterView = {
