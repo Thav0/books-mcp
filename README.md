@@ -180,7 +180,7 @@ The server listens only on `127.0.0.1`, so no other machine reaches it. It still
 
 The server writes no file of another program, and it does not remove or move a source, edit a shelf, or run an experiment. Those stay with the command line.
 
-The server process starts small, at about 125 MB, and answers its first request in well under a second, because it loads no embedding model at its start. An import runs in a worker process that gives its memory back when it ends, and a dry run and the first look at a dropped file run in a process of their own. A search is the exception: the first one loads the model into the server process, which then holds 500 to 750 MB until it stops.
+The server process starts small, at about 125 MB, and answers its first request in well under a second, because it never loads the embedding model. An import runs in a worker process that gives its memory back when it ends, and a dry run and the first look at a dropped file run in a process of their own. A search that embeds its question (the hybrid and the vector mode) runs in a process of its own too, so it takes about 0.3 seconds and the server stays near 140 MB. A search of the words alone needs no model and is answered by the server itself in a few milliseconds.
 
 ## Use it from Claude Code
 

@@ -6,6 +6,8 @@ import { ConverterFailed, type SourceType } from "../convert/types.ts";
 import { IntakeRefused } from "../guard/intake.ts";
 import { detectType, inspectFile } from "../pipeline/detect.ts";
 import { dryRun } from "../pipeline/dry-run.ts";
+import { ApiFailure, isBug } from "./context.ts";
+import type { SearchQuery } from "./library-search.ts";
 import { endTree, type Inspected, type TaskAnswer, type TaskName } from "./tasks.ts";
 
 // Every converter of the type with whether it runs here, and the one that an import would pick first.
@@ -43,7 +45,12 @@ async function inspectUpload({ file, originName }: { file: string; originName: s
   return { type, pdf, refused, converters: type ? await converterViews(type) : [] };
 }
 
-const TASKS: Record<TaskName, (input: never) => Promise<unknown>> = { inspect: inspectUpload, "dry-run": dryRun };
+const TASKS: Record<TaskName, (input: never) => Promise<unknown>> = {
+  inspect: inspectUpload,
+  "dry-run": dryRun,
+  // Loaded only for a search, so the two tasks of a dropped file do not pay for the search modules.
+  search: async (query: SearchQuery) => (await import("./library-search.ts")).searchLibrary(query),
+};
 
 async function answerTo(name: TaskName, input: string): Promise<TaskAnswer> {
   try {
@@ -51,7 +58,14 @@ async function answerTo(name: TaskName, input: string): Promise<TaskAnswer> {
   } catch (error) {
     const { message } = error as Error;
     const lines = error instanceof ConverterFailed ? error.lastLines : undefined;
-    return { ok: false, refused: error instanceof IntakeRefused, message, ...(lines && { lines }) };
+    // The app answers a mistake in the code with 500 and a stop of the library with 409, also from here.
+    const failure =
+      error instanceof ApiFailure
+        ? { status: error.status, code: error.code, ...(error.detail && { detail: error.detail }) }
+        : isBug(error)
+          ? { status: 500, code: "internal" }
+          : undefined;
+    return { ok: false, refused: error instanceof IntakeRefused, message, ...(lines && { lines }), ...(failure && { failure }) };
   }
 }
 
