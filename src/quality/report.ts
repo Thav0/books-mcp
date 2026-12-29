@@ -2,8 +2,8 @@
 // it. The report holds numbers, ids and headings, and never the text of a chunk.
 import type { Chunk } from "../ingest/chunk.ts";
 
-const TINY_TOKENS = 50;
-const OVERSIZED_TOKENS = 1000;
+export const TINY_TOKENS = 50;
+export const OVERSIZED_TOKENS = 1000;
 const LISTED = 20;
 // The target for one chunk a call.
 const CHUNKS_PER_SECOND = 10;

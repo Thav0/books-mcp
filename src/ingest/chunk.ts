@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
+import type { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
 import { DATA_CHUNKS } from "../paths.ts";
 import { listBooks } from "./books.ts";
 
@@ -24,10 +24,15 @@ const OVERLAP_CHARS = 400;
 const HEADING = /^(#{1,6})\s+(.*\S)\s*$/;
 const TIMESTAMP = /^<!--\s*t=(\d{2}:\d{2}:\d{2})\s*-->$/;
 
-const splitter = new RecursiveCharacterTextSplitter({
-  chunkSize: MAX_CHARS,
-  chunkOverlap: OVERLAP_CHARS,
-});
+// Only a paragraph over the limit needs the splitter, and its package takes about 47 MB to load. So it is
+// loaded at the first such paragraph, and a process that never chunks one (the app, a search) never pays for it.
+let splitter: Promise<RecursiveCharacterTextSplitter> | undefined;
+function oversizedSplitter(): Promise<RecursiveCharacterTextSplitter> {
+  splitter ??= import("@langchain/textsplitters").then(
+    (loaded) => new loaded.RecursiveCharacterTextSplitter({ chunkSize: MAX_CHARS, chunkOverlap: OVERLAP_CHARS }),
+  );
+  return splitter;
+}
 
 export function estimateTokens(text: string): number {
   return Math.ceil(text.length / 4);
@@ -107,7 +112,7 @@ async function packSection(section: Section): Promise<Omit<Chunk, "id" | "book">
   for (const paragraph of section.paragraphs) {
     if (paragraph.text.length > MAX_CHARS) {
       flush();
-      for (const piece of await splitter.splitText(paragraph.text)) {
+      for (const piece of await (await oversizedSplitter()).splitText(paragraph.text)) {
         chunks.push({
           headings: section.headings,
           text: piece,

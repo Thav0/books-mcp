@@ -248,6 +248,17 @@ export function listRuns(appDb: Db): Omit<StoredRun, "result">[] {
   return rows.map(runOf);
 }
 
+export type RunMetrics = Omit<StoredRun, "result"> & { metrics: EvalResult["metrics"] };
+
+// The newest run comes first. It reads the numbers of each run and none of its questions, so a long list
+// of runs stays cheap.
+export function listRunMetrics(appDb: Db): RunMetrics[] {
+  const rows = appDb.prepare(`select ${RUN_COLUMNS}, metrics_json from eval_runs order by id desc`).all() as (RunRow & {
+    metrics_json: string;
+  })[];
+  return rows.map((row) => ({ ...runOf(row), metrics: JSON.parse(row.metrics_json) as EvalResult["metrics"] }));
+}
+
 // Only this moves the pin, so a later run never takes the place of the baseline by itself.
 export function pinBaseline(appDb: Db, id: number): void {
   inTransaction(appDb, () => {
@@ -267,16 +278,19 @@ export type Flip = { question: string; book: string; mode: EvalMode; before: num
 
 // A question is the same one in two runs when its text and its source are the same. When two lines have
 // both the same, the first is matched with the first and the second with the second.
-function byIdentity(result: EvalResult): Map<string, QuestionResult> {
+export function identitiesOf(rows: readonly { question: string; book: string }[]): string[] {
   const seen = new Map<string, number>();
-  return new Map(
-    result.results.map((entry) => {
-      const identity = JSON.stringify([entry.golden.question, entry.golden.book]);
-      const nth = seen.get(identity) ?? 0;
-      seen.set(identity, nth + 1);
-      return [`${nth} ${identity}`, entry];
-    }),
-  );
+  return rows.map(({ question, book }) => {
+    const identity = JSON.stringify([question, book]);
+    const nth = seen.get(identity) ?? 0;
+    seen.set(identity, nth + 1);
+    return `${nth} ${identity}`;
+  });
+}
+
+function byIdentity(result: EvalResult): Map<string, QuestionResult> {
+  const keys = identitiesOf(result.results.map((entry) => entry.golden));
+  return new Map(result.results.map((entry, i) => [keys[i]!, entry]));
 }
 
 export function compareRuns(before: EvalResult, after: EvalResult): { compared: number; flips: Flip[] } {
