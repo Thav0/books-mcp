@@ -1,32 +1,31 @@
 // The one entry for the commands of the library.
-import { createHash } from "node:crypto";
-import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
-import { basename, extname, resolve } from "node:path";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { basename, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { backupIndex, listBackups, restoreIndex } from "./backup.ts";
-import { readCatalog, type Catalog, type Source } from "./catalog.ts";
+import type { Source } from "./catalog.ts";
 import { externalTools } from "./convert/external.ts";
 import { converterById, convertersFor, pickConverter } from "./convert/index.ts";
 import type { SourceType } from "./convert/types.ts";
-import { acquireWriterLock, DB_PATH, indexExists, openAppDatabase, openDatabase, type Db } from "./db.ts";
-import { findDuplicates, fillTextHashes } from "./guard/duplicates.ts";
+import { acquireWriterLock, DB_PATH, indexExists, openAppDatabase, openDatabase } from "./db.ts";
+import { fillTextHashes } from "./guard/duplicates.ts";
 import { countChangedSourceLines } from "./mcp.ts";
 import { migrate } from "./migrate.ts";
 import { qualityFile } from "./pipeline/chunk.ts";
 import { EXTENSIONS } from "./pipeline/detect.ts";
-import { dryRun, formatDryRun, knownInLibrary } from "./pipeline/dry-run.ts";
+import { dryRun, formatDryRun } from "./pipeline/dry-run.ts";
 import { readGuardResult } from "./pipeline/guard.ts";
 import {
-  acquireRunnerLock,
-  assertJobSlug,
-  createJob,
-  getJob,
-  jobDir,
-  listJobs,
-  markInterrupted,
-  requestCancel,
-  RunnerLockTaken,
-} from "./pipeline/jobs.ts";
+  createImportJob,
+  markDeadJobs,
+  notResumable,
+  refuseKnownFile,
+  RESUMABLE,
+  SHELF_ID,
+  slugOf,
+  titleOf,
+} from "./pipeline/import.ts";
+import { assertJobSlug, getJob, jobDir, listJobs, requestCancel } from "./pipeline/jobs.ts";
 import {
   assertIndexReady,
   assertPromoteAllowed,
@@ -70,11 +69,9 @@ const USAGE = [
   "       node src/cli.ts experiment show <id>",
   "       node src/cli.ts experiment promote <id>",
   "       node src/cli.ts experiment discard <id>",
+  "       node src/cli.ts app [--port <n>] [--no-open]",
 ].join("\n");
 
-// The states of a job that still holds its slug, and the states that a job can be resumed from.
-const HOLDS_SLUG: JobState[] = ["queued", "running", "interrupted", "review"];
-const RESUMABLE: JobState[] = ["queued", "interrupted", "failed", "canceled"];
 const PROGRESS_MS = 250;
 
 const log = (line: string) => console.log(line);
@@ -107,22 +104,6 @@ function printBackups(): void {
   const backups = listBackups();
   if (!backups.length) log("there is no backup yet");
   for (const { name, kind, bytes } of backups) log(`${name}  ${kind}  ${(bytes / 1024 / 1024).toFixed(1)} MB`);
-}
-
-// A killed worker leaves its job as running. Holding the runner lock proves that no worker is alive.
-function markDeadJobs(db: Db): void {
-  let lock: { release(): void };
-  try {
-    lock = acquireRunnerLock();
-  } catch (error) {
-    if (error instanceof RunnerLockTaken) return;
-    throw error;
-  }
-  try {
-    markInterrupted(db);
-  } finally {
-    lock.release();
-  }
 }
 
 function progressText(line: WorkerLine & { type: "progress" }): string {
@@ -196,28 +177,6 @@ function stateOf(jobId: string): JobState | undefined {
   }
 }
 
-const slugOf = (file: string) =>
-  basename(file, extname(file))
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-
-const titleOf = (slug: string) =>
-  slug
-    .split("-")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-
-// What the live library knows about its shelves and sources. A library without an index knows nothing.
-function liveCatalog(): Catalog {
-  const db = indexExists() ? openDatabase({ readOnly: true }) : null;
-  try {
-    return readCatalog(db);
-  } finally {
-    db?.close();
-  }
-}
-
 // What each converter is on this machine, and the programs that the owner may install. No library is read.
 async function convertersCommand(): Promise<void> {
   for (const type of Object.keys(EXTENSIONS) as SourceType[]) {
@@ -280,8 +239,7 @@ function readImportArgs(args: string[]): ImportArgs {
   }
   const { shelf: shelfId } = values;
   if (!shelfId) throw new Error("import needs a shelf: add --shelf <shelf id>");
-  // A new shelf gets a search tool named after its id, so the id has the same rule as a slug.
-  if (!/^[a-z0-9-]+$/.test(shelfId)) {
+  if (!SHELF_ID.test(shelfId)) {
     throw new Error(`a shelf id holds only lowercase letters, digits and hyphens, not "${shelfId}"`);
   }
   const file = resolve(positionals[0]!);
@@ -293,61 +251,6 @@ function readImportArgs(args: string[]): ImportArgs {
   const source: Source = { slug, shelfId, title, shortTitle: title, kind: "book", localOnly: false, licenceNote: null };
   const allowDuplicate = values["allow-duplicate"] ?? false;
   return { source, hasTitle: values.title !== undefined, file, isDryRun, converters, allowDuplicate };
-}
-
-// Read as a stream, because the size of the file is checked only when the job runs.
-async function sha256Of(file: string): Promise<string> {
-  const hash = createHash("sha256");
-  for await (const part of createReadStream(file)) hash.update(part as Buffer);
-  return hash.digest("hex");
-}
-
-// A file that the library holds already stops before a job is made, so that nothing is converted twice by
-// mistake.
-async function refuseKnownFile(file: string): Promise<void> {
-  const [found] = findDuplicates(knownInLibrary(), { fileSha256: await sha256Of(file) });
-  if (found) {
-    throw new Error(`this file is already in the library as "${found.slug}". To import it again, add --allow-duplicate.`);
-  }
-}
-
-// Makes the job row of an import and gives its id.
-function createImportJob({ source: wanted, hasTitle, file, converters, allowDuplicate }: ImportArgs): string {
-  const catalog = liveCatalog();
-  const known = catalog.sources.find((source) => source.slug === wanted.slug);
-  if (known && known.shelfId !== wanted.shelfId) {
-    throw new Error(
-      `"${wanted.slug}" is on the shelf "${known.shelfId}" in the library. Import it with --shelf ${known.shelfId}, or pick another --slug.`,
-    );
-  }
-  // A source that is in the library keeps what its row says: its kind, its licence note and whether it is
-  // for local use only. The import brings new text, and a new title only when one was given.
-  const source: Source = known
-    ? { ...known, ...(hasTitle ? { title: wanted.title, shortTitle: wanted.shortTitle } : {}) }
-    : wanted;
-  const { slug, shelfId } = source;
-  const shelf = catalog.shelves.some((row) => row.id === shelfId)
-    ? null
-    : {
-        id: shelfId,
-        toolName: `search_${shelfId.replaceAll("-", "_")}_knowledge`,
-        title: shelfId,
-        description: `Search the sources on the ${shelfId} shelf.`,
-        guarded: false,
-      };
-  const db = openAppDatabase();
-  try {
-    // So that the line below names the state that the other job is really in.
-    markDeadJobs(db);
-    const other = listJobs(db).find((job) => job.slug === slug && HOLDS_SLUG.includes(job.state));
-    if (other) {
-      throw new Error(`job ${other.id} already imports "${slug}" and is ${other.state}. Deal with that job first, or pick another --slug.`);
-    }
-    const settings = { ...(converters && { converter: converters[0]! }), ...(allowDuplicate && { allowDuplicate }) };
-    return createJob(db, { source, shelf, originName: basename(file), inputPath: file, settings }).id;
-  } finally {
-    db.close();
-  }
 }
 
 async function importCommand(args: string[]): Promise<void> {
@@ -362,7 +265,14 @@ async function importCommand(args: string[]): Promise<void> {
   assertIndexReady();
   fillTextHashes(log);
   if (!wanted.allowDuplicate) await refuseKnownFile(file);
-  const id = createImportJob(wanted);
+  const id = createImportJob({
+    source,
+    hasTitle: wanted.hasTitle,
+    file,
+    originName: basename(file),
+    converter: converters?.[0],
+    allowDuplicate: wanted.allowDuplicate,
+  });
   log(`job ${id}`);
   await followWorker(id, qualityFile(jobDir(id), source.slug));
 }
@@ -392,7 +302,7 @@ async function resumeCommand(id: string): Promise<void> {
     const job = getJob(db, id);
     if (!job) throw new Error(`there is no job "${id}"`);
     if (!RESUMABLE.includes(job.state)) {
-      throw new Error(`job ${id} is ${job.state}, and only a queued, interrupted, failed or canceled job can be resumed`);
+      throw new Error(notResumable(id, job.state));
     }
   } finally {
     db.close();
@@ -444,6 +354,21 @@ function cancelCommand(id: string): void {
   }
 }
 
+async function appCommand(args: string[]): Promise<void> {
+  const { values } = parseArgs({
+    args,
+    options: { port: { type: "string", default: "4319" }, "no-open": { type: "boolean" }, site: { type: "string" } },
+  });
+  const port = Number(values.port);
+  if (!/^\d+$/.test(values.port) || port > 65535) {
+    throw new Error(`--port takes a number from 0 to 65535, not "${values.port}"`);
+  }
+  // The app server is loaded here and nowhere else, so no other command pays for it.
+  const { runApp } = await import("./app/server.ts");
+  const siteDir = values.site === undefined ? resolve(import.meta.dirname, "../ui/site") : resolve(values.site);
+  await runApp({ port, open: !values["no-open"], siteDir });
+}
+
 async function main([command, ...args]: string[]): Promise<void> {
   try {
     if (command === "migrate" && args.every((arg) => arg === "--dry-run")) {
@@ -476,6 +401,8 @@ async function main([command, ...args]: string[]): Promise<void> {
       guardCommand(args, log);
     } else if (command === "experiment") {
       await experimentCommand(args, log);
+    } else if (command === "app") {
+      await appCommand(args);
     } else {
       console.error(USAGE);
       if (command === "restore" && args.length === 0) printBackups();

@@ -8,6 +8,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "app": "node src/cli.ts app",
     "typecheck": "tsc",
     "test": "node --import ./test/setup.ts --test \"test/*.test.ts\"",
     "test:slow": "node --import ./test/setup.ts --test \"test/slow/*.test.ts\""
@@ -20,6 +21,7 @@
   },
   "dependencies": {
     "@firecrawl/pdf-inspector": "1.27.2",
+    "@hono/node-server": "2.2.0",
     "@huggingface/transformers": "^4.2.0",
     "@langchain/core": "^1.2.11",
     "@langchain/textsplitters": "^1.0.1",
@@ -27,6 +29,7 @@
     "@modelcontextprotocol/server": "^2.0.0",
     "adm-zip": "^0.6.1",
     "defuddle": "0.19.13",
+    "hono": "5.0.6",
     "linkedom": "0.18.15",
     "mammoth": "1.13.1",
     "sqlite-vec": "^0.1.9",

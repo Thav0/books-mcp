@@ -1,7 +1,7 @@
 // Plays an outside program in the tests. The first argument says what it does, and the arguments that the
 // code under test adds come after the ones that the test gave.
 import { spawn } from "node:child_process";
-import { mkdirSync, renameSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const [mode, ...args] = process.argv.slice(2);
@@ -32,6 +32,10 @@ if (mode === "write") {
   setTimeout(() => {}, 60_000);
 } else if (mode === "die") {
   process.kill(process.pid, "SIGKILL");
+} else if (mode === "count") {
+  // One line for each time it was asked, so a test can see how often that was.
+  appendFileSync(args[0]!, "asked\n");
+  console.log("fake-tool 7.8.9");
 } else if (mode === "version") {
   console.log(args.at(-1) === "--version" ? "fake-tool 4.5.6 (made for tests, needs 1.0.0)" : "not asked for a version");
 }
