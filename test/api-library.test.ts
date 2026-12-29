@@ -389,8 +389,10 @@ test("a search finds what a tool call of the shelf finds, with the blocks that i
     assert.equal(found.blocks.length, found.results.length);
     assert.ok(found.blocks.every((block) => block.startsWith("Source: ") && block.includes("<passage ")));
     assert.equal(found.tokenEstimate, Math.ceil(found.blocks.join("").length / 4));
-    const { embedMs, vectorMs, textMs, totalMs } = found.timings;
-    assert.ok(totalMs >= embedMs + vectorMs + textMs && embedMs >= 0, JSON.stringify(found.timings));
+    // The search ran in a process of its own, so its start is part of what the request waited.
+    const { startMs, embedMs, vectorMs, textMs, totalMs } = found.timings;
+    assert.ok(startMs > 0 && embedMs >= 0, JSON.stringify(found.timings));
+    assert.ok(totalMs >= startMs + embedMs + vectorMs + textMs, JSON.stringify(found.timings));
   }
 
   // The blocks are those of the search server, apart from the random id of each call.
@@ -463,8 +465,17 @@ test("the text search works with no model", async (t) => {
     found.results.map((r) => [r.rank, r.textRank, r.score, r.vector]),
     expected.map((_, i) => [i + 1, i + 1, null, null]),
   );
-  assert.equal(found.timings.embedMs, 0);
+  // No query is embedded, so the app answers by itself.
+  assert.deepEqual([found.timings.embedMs, found.timings.startMs], [0, 0]);
   assert.equal(found.blocks.length, expected.length);
+});
+
+test("a mistake in the code is a 500 from the search process as from the app itself", async (t) => {
+  const { library, app } = await start(t);
+  // Headings that are no JSON make a search throw a SyntaxError, which is no stop that a person can act on.
+  inspect(indexOf(library), (db) => db.exec("update chunks set headings = 'no list'"));
+  const address = (mode: string) => `/api/search?${query({ q: "lantern wick", shelf: "product", mode })}`;
+  for (const mode of ["hybrid", "vector", "text"]) await refused(app, address(mode), 500, "internal");
 });
 
 test("every converter is listed once, each type has one default, and each program is asked once", async (t) => {

@@ -9,7 +9,7 @@ import { z } from "zod";
 import { openAppDatabase } from "../db.ts";
 import { IntakeRefused } from "../guard/intake.ts";
 import { LIBRARY } from "../paths.ts";
-import { announceLibrary, ApiFailure, rememberLibrary, type AppContext } from "./context.ts";
+import { announceLibrary, ApiFailure, isBug, rememberLibrary, type AppContext } from "./context.ts";
 import type { ApiError } from "./contract/common.ts";
 import { createEventHub } from "./events.ts";
 import { registerRoutes } from "./routes/index.ts";
@@ -30,10 +30,6 @@ const failure = (status: number, code: string, message: string, detail?: string[
   } satisfies ApiError,
 });
 
-// These are mistakes in the code. Any other Error is a stop of the library, whose one sentence a person can
-// act on.
-const BUGS = [TypeError, RangeError, ReferenceError, SyntaxError];
-
 export function errorAnswer(thrown: unknown): { status: number; body: ApiError } {
   if (thrown instanceof ApiFailure) return failure(thrown.status, thrown.code, thrown.message, thrown.detail);
   if (thrown instanceof z.ZodError) {
@@ -41,9 +37,7 @@ export function errorAnswer(thrown: unknown): { status: number; body: ApiError }
     return failure(400, "bad-request", "The request does not have the expected shape.", detail);
   }
   if (thrown instanceof IntakeRefused) return failure(422, "refused", thrown.message);
-  if (thrown instanceof Error && !BUGS.some((kind) => thrown instanceof kind)) {
-    return failure(409, "refused", thrown.message);
-  }
+  if (thrown instanceof Error && !isBug(thrown)) return failure(409, "refused", thrown.message);
   return failure(500, "internal", thrown instanceof Error ? thrown.message : String(thrown));
 }
 

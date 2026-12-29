@@ -1,19 +1,26 @@
-// The work on a dropped file that opens it runs in a child process that ends, so the app process stays small.
-// This is the parent side: it starts the child, hands it the input and reads its one answer.
+// The work that would make the app process large runs in a child process that ends: what opens a dropped file,
+// and a search that needs the embedding model. This is the parent side: it starts the child, hands it the
+// input and reads its one answer.
 import { spawn, spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { ConverterFailed } from "../convert/types.ts";
 import { ApiFailure } from "./context.ts";
 import type { UploadView } from "./contract/uploads.ts";
 
-export type TaskName = "inspect" | "dry-run";
+export type TaskName = "inspect" | "dry-run" | "search";
 
 // What the `inspect` task says about a dropped file.
 export type Inspected = Pick<UploadView, "type" | "pdf" | "refused" | "converters">;
 
 export type TaskAnswer =
   | { ok: true; value: unknown }
-  | { ok: false; refused: boolean; message: string; lines?: string[] };
+  | {
+      ok: false;
+      refused: boolean;
+      message: string;
+      lines?: string[];
+      failure?: { status: number; code: string; detail?: string[] }; // a refusal that the task made as the API makes it
+    };
 
 const TASK_PROCESS = join(import.meta.dirname, "task-process.ts");
 
@@ -62,8 +69,12 @@ export function runTask<T>(name: TaskName, input: unknown, signal?: AbortSignal)
       signal?.removeEventListener("abort", end);
       if (signal?.aborted) return reject(signal.reason);
       const answer = answerOf(printed);
-      if (!answer) return reject(new Error(`the ${name} of this file ended without an answer (exit code ${code})`));
+      if (!answer) return reject(new Error(`the ${name} task ended without an answer (exit code ${code})`));
       if (answer.ok) return resolve(answer.value as T);
+      if (answer.failure) {
+        const { status, code: failed, detail } = answer.failure;
+        return reject(new ApiFailure(status, failed, answer.message, detail));
+      }
       if (answer.refused) return reject(new ApiFailure(422, "refused", answer.message));
       reject(answer.lines ? new ConverterFailed(answer.message, answer.lines) : new Error(answer.message));
     });

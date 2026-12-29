@@ -21,6 +21,11 @@ export function withIndex<T>(read: (db: Db | null) => T): T {
   }
 }
 
+// These are mistakes in the code. Any other Error is a stop of the library, whose one sentence a person can
+// act on.
+const BUGS = [TypeError, RangeError, ReferenceError, SyntaxError];
+export const isBug = (thrown: unknown): boolean => BUGS.some((kind) => thrown instanceof kind);
+
 export class ApiFailure extends Error {
   status: number;
   code: string;
