@@ -45,6 +45,8 @@ node src/cli.ts eval [--pin]          # the eval with hit@1, MRR@5 and verdicts,
 node src/cli.ts questions             # golden questions: list, add, proposed, approve, reject
 node src/cli.ts guard replay <before> <after> --shelf <id>   # the guard rules on two saved snapshots
 node src/cli.ts experiment run merge-small-chunks   # a chunking change on a copy, then list, show, promote, discard
+node src/cli.ts app [--port <n>] [--no-open]   # the local server of the app on 127.0.0.1:4319, its start line holds the link with the token
+pnpm test:slow                        # by hand: the real model, a 200 MB upload and a large index
 node src/ingest/chunk.ts [slug]
 node src/ingest/embed.ts [slug]       # step 3a
 node src/query.ts "question" [shelf or book]   # shelf: product, posthog, system-design, grokking, typescript, ai, inventory-pricing
