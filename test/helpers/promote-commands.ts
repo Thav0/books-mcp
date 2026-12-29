@@ -37,7 +37,8 @@ export const bookRows = (file: string, slug: string) =>
 export function importToReview(library: string, slug: string, chunks: number, shelf = "product"): string {
   const input = join(library, `${slug}.md`);
   writeFileSync(input, sections(chunks));
-  const out = printed(library, "src/cli.ts", "import", input, "--shelf", shelf, "--slug", slug);
+  // Every slug gets the same invented text, which the import would stop as a file that is already there.
+  const out = printed(library, "src/cli.ts", "import", input, "--shelf", shelf, "--slug", slug, "--allow-duplicate");
   const id = /^job (\S+)$/m.exec(out)?.[1];
   assert.ok(id && out.includes(`job ${id} waits for review.`), out);
   return id;

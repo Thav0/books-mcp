@@ -111,12 +111,12 @@ function writeCatalogRows(db: Db, slug: string, dir: string, file: SourceFile): 
   if (!known) addSource(db, source);
   const converted = join(dir, "convert.json");
   const made = existsSync(converted)
-    ? readJson<{ converter: string; converterVersion: string | null }>(converted)
+    ? readJson<{ converter: string; converterVersion: string | null; textSha256?: string }>(converted)
     : null;
   db.prepare(
     `update sources set shelf_id = ?, title = ?, short_title = ?, kind = ?, local_only = ?, licence_note = ?,
        origin_name = ?, origin_sha256 = ?, job_id = ?, converter = ?, converter_version = ?, settings_json = ?,
-       updated_at = ?
+       text_sha256 = ?, updated_at = ?
      where slug = ?`,
   ).run(
     source.shelfId,
@@ -131,6 +131,7 @@ function writeCatalogRows(db: Db, slug: string, dir: string, file: SourceFile): 
     made?.converter ?? null,
     made?.converterVersion ?? null,
     JSON.stringify(file.settings),
+    made?.textSha256 ?? null,
     at,
     slug,
   );

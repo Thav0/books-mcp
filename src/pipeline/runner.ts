@@ -2,6 +2,7 @@
 import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { basename } from "node:path";
+import { ConverterFailed } from "../convert/types.ts";
 import type { Db } from "../db.ts";
 import { chunkStage } from "./chunk.ts";
 import { convertStage } from "./convert.ts";
@@ -23,7 +24,11 @@ export type RunHooks = {
 };
 
 // The caller holds the runner lock and has claimed the job.
-export async function runJob(db: Db, jobId: string, hooks: RunHooks): Promise<{ state: JobState; error?: string }> {
+export async function runJob(
+  db: Db,
+  jobId: string,
+  hooks: RunHooks,
+): Promise<{ state: JobState; error?: string; lastLines?: string[] }> {
   const job = getJob(db, jobId);
   if (!job) throw new Error(`there is no job "${jobId}"`);
   if (job.state !== "running") throw new Error(`a job is claimed before it runs, and this one is ${job.state}`);
@@ -67,9 +72,11 @@ export async function runJob(db: Db, jobId: string, hooks: RunHooks): Promise<{ 
     // A stage that threw the reason of the signal stopped because it was told to, and nothing failed.
     if (!hooks.signal.aborted || error !== hooks.signal.reason) {
       const message = (error as Error).message;
-      addEvent(db, jobId, "failed", { stage: current, error: message });
+      // What a program printed before it stopped stays beside the message, which is one plain sentence.
+      const printed = error instanceof ConverterFailed && error.lastLines.length ? { lastLines: error.lastLines } : {};
+      addEvent(db, jobId, "failed", { stage: current, error: message, ...printed });
       finishJob(db, jobId, "failed", message);
-      return { state: "failed", error: message };
+      return { state: "failed", error: message, ...printed };
     }
   }
   // Asked again after the last stage, so a cancel or an abort that came during it still counts.

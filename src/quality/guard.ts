@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 import { rowsFingerprint } from "../backup.ts";
 import { readCatalog } from "../catalog.ts";
 import { changeIdOf, indexState, type Db } from "../db.ts";
+import type { Duplicate } from "../guard/duplicates.ts";
+import type { ContentFlag } from "../guard/hygiene.ts";
 import type { Chunk } from "../ingest/chunk.ts";
 import type { SearchOptions } from "../search.ts";
 import { EVAL_LIMIT, metricsOf, runEval, type QuestionResult } from "./eval.ts";
@@ -20,7 +22,10 @@ export type GuardRule =
   | "mrr-fell"
   | "shelf-top5-moved"
   | "other-shelf-top5-moved"
-  | "other-shelf-order";
+  | "other-shelf-order"
+  | "duplicate-file"
+  | "duplicate-text"
+  | "content-flag";
 export type GuardFinding = {
   level: GuardLevel;
   rule: GuardRule;
@@ -261,7 +266,6 @@ export async function runGuard(input: {
       ),
     ),
   ];
-  const count = (level: GuardLevel) => findings.filter((f) => f.level === level).length;
   return {
     version: 1,
     at: new Date().toISOString(),
@@ -275,23 +279,53 @@ export async function runGuard(input: {
     compared: { golden: compared, guardQueries: queries.length },
     incoming,
     findings,
-    blocks: count("block"),
-    warnings: count("warn"),
-    notes: count("note"),
+    ...countsOf(findings),
   };
 }
 
-// The blocks first and then the warnings, each with its two lists. Notes are only counted.
+export function countsOf(findings: readonly GuardFinding[]): Pick<GuardResult, "blocks" | "warnings" | "notes"> {
+  const count = (level: GuardLevel) => findings.filter((f) => f.level === level).length;
+  return { blocks: count("block"), warnings: count("warn"), notes: count("note") };
+}
+
+// The guard and the dry run say with the same sentence that the library seems to hold a source already.
+export function duplicateSentence({ slug, by }: Duplicate, incoming: string): string {
+  const said =
+    by === "file"
+      ? `this file is already in the library as "${slug}"`
+      : `the words of this source are already in the library as "${slug}", from another file`;
+  return slug === incoming ? `${said}, which this import replaces` : said;
+}
+
+const FLAG_WORDS: Record<ContentFlag["kind"], [one: string, many: string]> = {
+  instruction: ["line reads like an order to an AI tool", "lines read like an order to an AI tool"],
+  base64: ["long run of base64", "long runs of base64"],
+  secret: ["string shaped like a secret", "strings shaped like a secret"],
+};
+
+// The sentence holds numbers only, because the text that matched may be a real secret. A flag lists the
+// numbers of its first 10 lines.
+export function flagSentence({ kind, count, lines }: ContentFlag): string {
+  const [one, many] = FLAG_WORDS[kind];
+  const more = lines.length === 10 && count > 10 ? ", ..." : "";
+  return `${count} ${count === 1 ? one : many} (line${lines.length === 1 ? "" : "s"} ${lines.join(", ")}${more})`;
+}
+
+// The owner has to see the notes of these rules. All the other notes are only counted.
+const SHOWN_NOTES: readonly GuardRule[] = ["duplicate-file", "duplicate-text", "content-flag"];
+
+// It prints the blocks first, then the warnings and then the notes above, each with its two lists.
 export function formatFindings(findings: readonly GuardFinding[]): string[] {
-  const lines: string[] = [];
-  for (const level of ["block", "warn"] as const) {
-    for (const { rule, shelf, query, message, before, after } of findings.filter((f) => f.level === level)) {
-      lines.push(`  ${level} ${rule} [${shelf}]${query === null ? "" : ` "${query}"`}: ${message}`);
-      if (before) lines.push(`    before: ${before.join(" ")}`);
-      if (after) lines.push(`    after:  ${after.join(" ")}`);
-    }
-  }
-  return lines;
+  const shown = [
+    ...findings.filter((f) => f.level === "block"),
+    ...findings.filter((f) => f.level === "warn"),
+    ...findings.filter((f) => f.level === "note" && SHOWN_NOTES.includes(f.rule)),
+  ];
+  return shown.flatMap(({ level, rule, shelf, query, message, before, after }) => [
+    `  ${level} ${rule} [${shelf}]${query === null ? "" : ` "${query}"`}: ${message}`,
+    ...(before ? [`    before: ${before.join(" ")}`] : []),
+    ...(after ? [`    after:  ${after.join(" ")}`] : []),
+  ]);
 }
 
 // The output for a person. It holds question texts and chunk ids, and nothing of a passage.

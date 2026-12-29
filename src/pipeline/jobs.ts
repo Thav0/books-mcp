@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { assertSlug, type Shelf, type Source } from "../catalog.ts";
 import { acquireFileLock, type Db } from "../db.ts";
 import { DATA_DB, LIBRARY } from "../paths.ts";
-import type { Job, JobState, StageName } from "./types.ts";
+import type { Job, JobSettings, JobState, StageName } from "./types.ts";
 
 export const JOBS_DIR = resolve(LIBRARY, "jobs");
 export const RUNNER_LOCK_PATH = resolve(DATA_DB, "runner.lock");
@@ -76,14 +76,14 @@ export function assertJobSlug(slug: string): void {
 
 export function createJob(
   db: Db,
-  input: { source: Source; shelf: Omit<Shelf, "position"> | null; originName: string; inputPath: string },
+  input: { source: Source; shelf: Omit<Shelf, "position"> | null; originName: string; inputPath: string; settings?: JobSettings },
 ): Job {
   assertJobSlug(input.source.slug);
   const id = randomUUID();
   const at = now();
   db.prepare(
-    `insert into jobs (id, slug, shelf_id, origin_name, input_path, state, source_json, shelf_json, created_at, updated_at)
-     values (?, ?, ?, ?, ?, 'queued', ?, ?, ?, ?)`,
+    `insert into jobs (id, slug, shelf_id, origin_name, input_path, state, source_json, shelf_json, settings_json, created_at, updated_at)
+     values (?, ?, ?, ?, ?, 'queued', ?, ?, ?, ?, ?)`,
   ).run(
     id,
     input.source.slug,
@@ -92,6 +92,7 @@ export function createJob(
     input.inputPath,
     JSON.stringify(input.source),
     input.shelf === null ? null : JSON.stringify(input.shelf),
+    JSON.stringify(input.settings ?? {}),
     at,
     at,
   );
