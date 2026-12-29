@@ -34,20 +34,36 @@ export function toolCommand(name: ToolName): string[] {
   return [TOOLS[name].program];
 }
 
-export async function detectTool(name: ToolName): Promise<Availability> {
-  const [program, ...args] = toolCommand(name);
+async function askTool(name: ToolName, [program, ...args]: string[]): Promise<Availability> {
   let printed: string;
   try {
     const { stdout, stderr } = await run(program!, [...args, "--version"], { timeout: 10_000, killSignal: "SIGKILL" });
     printed = `${stdout}\n${stderr}`;
   } catch (error) {
-    const failed = error as { code?: unknown; stdout?: string; stderr?: string };
+    const failed = error as { code?: unknown; killed?: boolean; stdout?: string; stderr?: string };
     // A code that is a word means that the program never started. A number, or none, means that it ran.
     if (typeof failed.code === "string") return { ok: false, reason: `${TOOLS[name].label} is not installed` };
+    // The time limit ended it, so it never answered and a conversion with it would hang too.
+    if (failed.killed) return { ok: false, reason: `${TOOLS[name].label} did not answer` };
     printed = `${failed.stdout ?? ""}\n${failed.stderr ?? ""}`;
   }
   // Two numbers are a version too: pandoc prints "pandoc 3.11".
   return { ok: true, version: /\d+(?:\.\d+)+/.exec(printed)?.[0] ?? null };
+}
+
+// Asking a program takes seconds, and the app asks for every dropped file, so an answer is kept for a minute.
+// The command is part of the key, so another program under the same name is asked again.
+const ANSWER_MS = 60_000;
+const answers = new Map<string, { at: number; answer: Promise<Availability> }>();
+
+export function detectTool(name: ToolName): Promise<Availability> {
+  const command = toolCommand(name);
+  const key = JSON.stringify([name, ...command]);
+  const kept = answers.get(key);
+  if (kept && performance.now() - kept.at < ANSWER_MS) return kept.answer;
+  const answer = askTool(name, command);
+  answers.set(key, { at: performance.now(), answer });
+  return answer;
 }
 
 export function externalTools(): Promise<{ id: string; label: string; availability: Availability }[]> {

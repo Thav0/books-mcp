@@ -19,6 +19,7 @@ export type WorkerLine =
       message?: string;
       elapsedMs: number;
       etaMs: number | null;
+      rssBytes: number; // the memory of the worker
     }
   | { type: "log"; message: string }
   | { type: "done"; state: JobState }

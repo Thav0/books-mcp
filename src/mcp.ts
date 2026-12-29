@@ -21,7 +21,7 @@ const PROPOSED = "Proposed. The question waits until the owner approves or rejec
 const NOT_SAVED = "the proposal could not be saved. The owner has to look at the library.";
 
 // A client cuts instructions above this length, and the shelves at the end are then never seen.
-const INSTRUCTIONS_LIMIT = 4096;
+export const INSTRUCTIONS_LIMIT = 4096;
 // Longer than any heading of a parsed book: a converter sometimes marks a whole paragraph as a heading, and
 // the longest one in the author's library has 576 characters. The line of a chunk that exists must not change.
 const HEADING_LIMIT = 1000;
@@ -68,6 +68,14 @@ export function sourceLine({ book, headings, timestamp }: SourceParts): string {
     headings: headings.map((heading) => cut(printable(heading))),
     timestamp: timestamp && printable(timestamp),
   });
+}
+
+// The blocks of one answer, as the setting of the owner wants them. Every block of an answer shares a random
+// start of its id, so a text cannot guess the id of the block it sits in.
+export function formatPassages(hits: Hit[]): string[] {
+  const wrap = readSettings().wrapPassages;
+  const call = randomBytes(3).toString("hex");
+  return hits.map((hit, i) => formatPassage(hit, { wrap, id: `${call}-${i + 1}` }));
 }
 
 export function formatPassage(hit: Hit, options: { wrap: boolean; id: string }): string {
@@ -215,9 +223,7 @@ export function createLibraryServer(): McpServer {
     if (book !== undefined && !books.includes(book)) return errorResult(unknownBook(catalog, toolName, books, book));
     const hits = await searchHybrid(db!, query, limit, book ? [book] : books);
     if (!hits.length) return textResult("No passages found.");
-    const wrap = readSettings().wrapPassages;
-    const call = randomBytes(3).toString("hex");
-    const content = hits.map((hit, i) => ({ type: "text" as const, text: formatPassage(hit, { wrap, id: `${call}-${i + 1}` }) }));
+    const content = formatPassages(hits).map((text) => ({ type: "text" as const, text }));
     return { content };
   };
 

@@ -109,16 +109,35 @@ test("detectTool answers not installed for a program that does not exist", async
   assert.deepEqual(await pandocConverter.available(), { ok: false, reason: "Pandoc is not installed" });
 });
 
-test("detectTool gives a program that hangs 10 seconds and then ends it", async (t) => {
+test("detectTool gives a program that hangs 10 seconds, ends it, and says that it did not answer", async (t) => {
   const { dir } = await job(t);
   const idFile = join(dir, "id");
   useTool(t, "whisper", fake("sleep", idFile));
   const started = Date.now();
   const answer = detectTool("whisper");
   const id = await sleeperId(t, idFile);
-  assert.deepEqual(await answer, { ok: true, version: null });
+  assert.deepEqual(await answer, { ok: false, reason: "Whisper did not answer" });
   assert.ok(Date.now() - started < 40_000);
   await assertGoneWithin5Seconds(id);
+});
+
+test("detectTool asks a program once and keeps its answer, and asks again when the command is another one", async (t) => {
+  const { dir } = await job(t);
+  const first = join(dir, "first");
+  const second = join(dir, "second");
+  const asked = (file: string) => readFileSync(file, "utf8").split("\n").filter(Boolean).length;
+
+  useTool(t, "pandoc", fake("count", first));
+  assert.deepEqual(await detectTool("pandoc"), { ok: true, version: "7.8.9" });
+  // Two at the same moment share one answer too.
+  await Promise.all([detectTool("pandoc"), pandocConverter.available(), externalTools()]);
+  assert.equal(asked(first), 1);
+
+  // Set directly, because the hook of the first setting already puts the variable back.
+  process.env[variableOf("pandoc")] = JSON.stringify(fake("count", second));
+  assert.deepEqual(await detectTool("pandoc"), { ok: true, version: "7.8.9" });
+  assert.equal(asked(second), 1);
+  assert.equal(asked(first), 1);
 });
 
 test("externalTools lists the three programs", async (t) => {

@@ -34,7 +34,7 @@ function progressLines() {
   function send(progress: Progress): void {
     saidAt = performance.now();
     const elapsedMs = Math.round(saidAt - startedAt);
-    say({ type: "progress", ...progress, elapsedMs, etaMs: etaMs(progress, saidAt) });
+    say({ type: "progress", ...progress, elapsedMs, etaMs: etaMs(progress, saidAt), rssBytes: process.memoryUsage.rss() });
   }
 
   return {

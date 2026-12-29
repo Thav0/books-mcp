@@ -119,8 +119,11 @@ export async function backupIndex(): Promise<{ name: string; reused: boolean }> 
   }
 }
 
+// The automatic backups that stay after a new one was made.
+export const BACKUPS_KEPT = 10;
+
 // Only after a change has committed: before that, the oldest backup may be the one that is being restored.
-export function pruneBackups(keep = 10): string[] {
+export function pruneBackups(keep = BACKUPS_KEPT): string[] {
   const automatic = listBackups().filter((file) => file.kind === "automatic");
   const old = automatic.slice(0, Math.max(0, automatic.length - keep)).map((file) => file.name);
   for (const name of old) rmSync(join(BACKUPS_DIR, name));

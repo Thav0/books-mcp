@@ -115,6 +115,23 @@ async function factsOfPdf(data: Buffer): Promise<Detected["pdf"]> {
   }
 }
 
+// Everything that is read off a dropped file before anything of it is kept. It throws what stops the file, so
+// an import and the look at an upload stop with the same sentence. `onData` gets the bytes that were read.
+export async function inspectFile(file: string, originName: string, onData: (data: Buffer) => void = () => {}): Promise<Detected> {
+  // Asked first, so a file that is too large is never read into memory.
+  checkFileSize((await stat(file)).size);
+  const data = await readFile(file);
+  const type = detectType(data);
+  checkName(originName, type);
+  if (!type) throw new Error(UNREADABLE);
+  const archive = type === "epub" || type === "docx" ? await checkArchive(data) : undefined;
+  const pdf = type === "pdf" ? await factsOfPdf(data) : undefined;
+  const ext = EXTENSIONS[type];
+  const sha256 = createHash("sha256").update(data).digest("hex");
+  onData(data);
+  return { type, ext, bytes: data.length, sha256, ...(archive && { archive }), ...(pdf !== undefined && { pdf }) };
+}
+
 export const detectStage: Stage = {
   name: "detect",
   outputs(ctx) {
@@ -124,28 +141,19 @@ export const detectStage: Stage = {
     return [...copy, join(ctx.dir, "source.json"), join(ctx.dir, "detect.json")];
   },
   async run(ctx) {
-    // Asked first, so a file that is too large is never read into memory.
-    checkFileSize((await stat(ctx.input)).size);
-    const data = await readFile(ctx.input);
-    const type = detectType(data);
-    checkName(ctx.job.originName, type);
-    if (!type) throw new Error(UNREADABLE);
-    const archive = type === "epub" || type === "docx" ? await checkArchive(data) : undefined;
-    const pdf = type === "pdf" ? await factsOfPdf(data) : undefined;
-    const ext = EXTENSIONS[type];
-    const sha256 = createHash("sha256").update(data).digest("hex");
+    let data!: Buffer;
+    const detected = await inspectFile(ctx.input, ctx.job.originName, (read) => (data = read));
     const source: SourceFile = {
       source: ctx.job.source,
       shelf: ctx.job.shelf,
       jobId: ctx.job.id,
       originName: ctx.job.originName,
-      originSha256: sha256,
+      originSha256: detected.sha256,
       settings: ctx.settings,
     };
-    await writeFileAtomic(join(ctx.dir, `original.${ext}`), data);
+    await writeFileAtomic(join(ctx.dir, `original.${detected.ext}`), data);
     await writeFileAtomic(join(ctx.dir, "source.json"), json(source));
     // Written last: when it exists, the two files above exist too.
-    const detected: Detected = { type, ext, bytes: data.length, sha256, ...(archive && { archive }), ...(pdf !== undefined && { pdf }) };
     await writeFileAtomic(join(ctx.dir, "detect.json"), json(detected));
   },
 };
