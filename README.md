@@ -123,6 +123,23 @@ node src/cli.ts discard <job id>                               # throws the job 
 
 A job waits in review and changes nothing in the live index until it is promoted.
 
+`import` reads an EPUB, a PDF with a text layer, a Word document, a saved web page, a Markdown or plain text, and SRT or VTT subtitles. It needs no outside program for any of them. The content of the file decides its type, not its name. A file whose name claims another type, an archive that unpacks to far more than it declares, and an archive with a path that leaves it are each refused with one plain sentence.
+
+```bash
+node src/cli.ts converters                                               # the converters of each file type, and the outside programs it found
+node src/cli.ts import my-book.pdf --shelf my-shelf --converter marker   # another converter than the default one
+node src/cli.ts import my-book.pdf --shelf my-shelf --dry-run --compare liteparse,pdf-inspector   # two converters side by side
+node src/cli.ts import my-book.epub --shelf my-shelf --allow-duplicate   # a file that the library already holds
+```
+
+A PDF takes its headings from its own bookmarks when it has them, and from the font sizes when it has none. `--compare` runs two converters on one file in a dry run and prints the headings at each level, the words and the chunks of each one, so you can pick the converter that reads your file best. Marker and pandoc are used only when you name them with `--converter`.
+
+Before the text is chunked, a cleaning step removes zero width and control characters, remote images and HTML comments from it.
+
+`import` stops for a file that is already in the library, and `--allow-duplicate` lets it through. The guard then adds what its queries cannot see. It warns when the words of the new source are already in the library under another slug, for example from a file in another format. It adds a note for content that asks for a second look: a line that reads like an order to an AI tool, a long run of base64, or a string shaped like a secret. A note never stops a promote.
+
+The first import with this version gives each older source a hash of its words. It reads the Markdown files of the library for that, writes one column of the `sources` table, and names every source whose Markdown file is missing.
+
 The last stage of a job is the guard. It loads the new source into a copy of the index, then asks the live index and the copy the same things: every golden question, and the guard queries of the shelf the source joins and of every guarded shelf. Each search asks for five results, as a tool call does.
 
 - It blocks when a golden question of another source had its expected passage in the top five and has lost it, when the copy does not hold each chunk of the file exactly once, or when a vector result changed on a shelf the source does not join.

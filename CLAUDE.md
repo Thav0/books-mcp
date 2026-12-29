@@ -32,7 +32,9 @@ pnpm test                             # a small invented library with a fake emb
 node src/cli.ts migrate [--dry-run]   # adds the catalog tables to a library made before them, after a backup
 node src/cli.ts backup
 node src/cli.ts restore [name]        # with no name it lists the backups
-node src/cli.ts import <file> --shelf <id> [--dry-run]   # a job up to review, or only the quality report
+node src/cli.ts import <file> --shelf <id> [--converter <id>] [--allow-duplicate]   # a job up to review
+node src/cli.ts import <file> --shelf <id> --dry-run [--compare <id>,<id>]          # only the quality report, or two converters side by side
+node src/cli.ts converters            # the converters of each file type, and the outside programs found
 node src/cli.ts jobs                  # every job, and whether it is live
 node src/cli.ts jobs resume <id>
 node src/cli.ts jobs cancel <id>
