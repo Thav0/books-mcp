@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from "node:path";
 import { after, test } from "node:test";
 import type { Chunk } from "../src/ingest/chunk.ts";
+import { formatStructure, structureOf } from "../src/convert/structure.ts";
 import { formatQualityReport, qualityReport } from "../src/quality/report.ts";
 import { buildFixtureLibrary, makeTempLibrary } from "./fixtures/library.ts";
 
@@ -123,8 +124,10 @@ test("the report is there before the chunk file has its name", () => {
 });
 
 // What a dry run of this Markdown has to print.
-const dryOutput = async (markdown: string, slug: string) =>
-  `${["type: markdown", ...formatQualityReport(qualityReport(await chunkMarkdown(markdown, slug)))].join("\n")}\n`;
+const dryOutput = async (markdown: string, slug: string) => {
+  const report = formatQualityReport(qualityReport(await chunkMarkdown(markdown, slug)));
+  return `${["type: markdown", ...formatStructure(structureOf(markdown)), ...report].join("\n")}\n`;
+};
 
 test("a dry run prints the type and the report, and leaves no job, no folder and no change", async (t) => {
   const markdown = sections(3);
@@ -151,6 +154,9 @@ test("a dry run of a file that cannot be read says so in one line and leaves no 
   const file = drop(library.dir, "harbour-nul.md", "lamp\0oil");
   const run = cli(library.dir, "import", file, "--shelf", "product", "--dry-run");
   assert.equal(run.status, 1);
-  assert.equal(run.stderr, "this file cannot be read: a source is an EPUB, a Markdown text or an SRT text\n");
+  assert.equal(
+    run.stderr,
+    "this file cannot be read: a source is an EPUB, a PDF, a Word document (DOCX), a web page (HTML), a Markdown text, or SRT or VTT subtitles\n",
+  );
   assert.deepEqual(dryFolders(library.dir), []);
 });

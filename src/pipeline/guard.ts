@@ -3,9 +3,13 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { indexExists, openAppDatabase, openDatabase, openIndex, type Db } from "../db.ts";
+import { findDuplicates, readKnownSources } from "../guard/duplicates.ts";
+import type { ContentFlag } from "../guard/hygiene.ts";
+import { DATA_MARKDOWN } from "../paths.ts";
 import { cachedQueryEmbedder } from "../quality/cache.ts";
 import { hashOf, readGolden, readGuardQueries } from "../quality/golden.ts";
-import { runGuard, type GuardResult } from "../quality/guard.ts";
+import { countsOf, duplicateSentence, flagSentence, runGuard, type GuardFinding, type GuardResult } from "../quality/guard.ts";
+import { readDetected } from "./detect.ts";
 import { writeFileAtomic } from "./files.ts";
 import { guardCopyOf, liveStateNow, type LiveState } from "./index.ts";
 import { sourceFilesSha256 } from "./load.ts";
@@ -40,6 +44,31 @@ export function isGuardFresh(result: GuardResult, live: LiveState, filesSha256: 
   );
 }
 
+// What the library already holds of this source, and what in its text asks for a second look. The queries
+// cannot see either of them. A duplicate waits for a yes of the owner, unless the import already had one,
+// or the source that it repeats is the one that this import replaces.
+function sourceFindings(job: Job, dir: string, live: Db | null): GuardFinding[] {
+  const file = join(dir, "convert.json");
+  const converted = (existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {}) as {
+    textSha256?: string;
+    flags?: ContentFlag[];
+  };
+  const known = live ? readKnownSources(live, DATA_MARKDOWN).sources : [];
+  const found = findDuplicates(known, { fileSha256: readDetected(dir)?.sha256, textSha256: converted.textSha256 });
+  const about = { shelf: job.shelfId, query: null };
+  return [
+    ...found.map((duplicate): GuardFinding => ({
+      level: job.settings.allowDuplicate || duplicate.slug === job.slug ? "note" : "warn",
+      rule: `duplicate-${duplicate.by}`,
+      ...about,
+      message: duplicateSentence(duplicate, job.slug),
+    })),
+    ...(converted.flags ?? []).map(
+      (flag): GuardFinding => ({ level: "note", rule: "content-flag", ...about, message: flagSentence(flag) }),
+    ),
+  ];
+}
+
 // Opens the live index (when there is one) and the guard copy of the job, runs the guard with cached query vectors
 // and writes guard.json.
 export async function guardJob(
@@ -70,7 +99,8 @@ export async function guardJob(
       options: { embed: cachedQueryEmbedder(appDb).embed },
       onProgress,
     });
-    const result: GuardResult = { ...measured, filesSha256 };
+    const findings = [...measured.findings, ...sourceFindings(job, dir, live)];
+    const result: GuardResult = { ...measured, findings, ...countsOf(findings), filesSha256 };
     await writeFileAtomic(guardFileOf(dir), `${JSON.stringify(result, null, 2)}\n`);
     return result;
   } finally {

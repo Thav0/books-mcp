@@ -1,14 +1,20 @@
 // The one entry for the commands of the library.
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { backupIndex, listBackups, restoreIndex } from "./backup.ts";
 import { readCatalog, type Catalog, type Source } from "./catalog.ts";
+import { externalTools } from "./convert/external.ts";
+import { converterById, convertersFor, pickConverter } from "./convert/index.ts";
+import type { SourceType } from "./convert/types.ts";
 import { acquireWriterLock, DB_PATH, indexExists, openAppDatabase, openDatabase, type Db } from "./db.ts";
+import { findDuplicates, fillTextHashes } from "./guard/duplicates.ts";
 import { countChangedSourceLines } from "./mcp.ts";
 import { migrate } from "./migrate.ts";
 import { qualityFile } from "./pipeline/chunk.ts";
-import { dryRun } from "./pipeline/dry-run.ts";
+import { EXTENSIONS } from "./pipeline/detect.ts";
+import { dryRun, formatDryRun, knownInLibrary } from "./pipeline/dry-run.ts";
 import { readGuardResult } from "./pipeline/guard.ts";
 import {
   acquireRunnerLock,
@@ -43,7 +49,9 @@ const USAGE = [
   "       node src/cli.ts backup",
   "       node src/cli.ts restore <name>",
   "       node src/cli.ts check-source-lines",
-  "       node src/cli.ts import <file> --shelf <shelf id> [--slug <slug>] [--title <title>] [--dry-run]",
+  "       node src/cli.ts import <file> --shelf <shelf id> [--slug <slug>] [--title <title>] [--converter <id>] [--allow-duplicate]",
+  "       node src/cli.ts import <file> --shelf <shelf id> --dry-run [--converter <id> | --compare <id>,<id>]",
+  "       node src/cli.ts converters",
   "       node src/cli.ts jobs",
   "       node src/cli.ts jobs resume <id>",
   "       node src/cli.ts jobs cancel <id>",
@@ -210,14 +218,66 @@ function liveCatalog(): Catalog {
   }
 }
 
+// What each converter is on this machine, and the programs that the owner may install. No library is read.
+async function convertersCommand(): Promise<void> {
+  for (const type of Object.keys(EXTENSIONS) as SourceType[]) {
+    const picked = (await pickConverter(type).catch(() => null))?.converter;
+    const names = await Promise.all(
+      convertersFor(type).map(async (converter) => {
+        const availability = await converter.available();
+        if (converter === picked) return `${converter.id} (default)`;
+        if (!availability.ok) return `${converter.id} (${availability.reason})`;
+        return `${converter.id} (${converter.external ? (availability.version ?? "installed") : "built in"})`;
+      }),
+    );
+    log(`${type}: ${names.join(", ")}`);
+  }
+  for (const { label, availability } of await externalTools()) {
+    log(availability.ok ? `${label} is installed${availability.version ? `, version ${availability.version}` : ""}` : availability.reason);
+  }
+}
+
+type ImportArgs = {
+  source: Source;
+  hasTitle: boolean;
+  file: string;
+  isDryRun: boolean;
+  converters: string[] | undefined; // the one of --converter, or those of --compare
+  allowDuplicate: boolean;
+};
+
 // What the arguments of import say. Nothing of the file or of the library is read here.
-function readImportArgs(args: string[]): { source: Source; hasTitle: boolean; file: string; isDryRun: boolean } {
+function readImportArgs(args: string[]): ImportArgs {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
-    options: { shelf: { type: "string" }, slug: { type: "string" }, title: { type: "string" }, "dry-run": { type: "boolean" } },
+    options: {
+      shelf: { type: "string" },
+      slug: { type: "string" },
+      title: { type: "string" },
+      converter: { type: "string" },
+      compare: { type: "string" },
+      "dry-run": { type: "boolean" },
+      "allow-duplicate": { type: "boolean" },
+    },
   });
   if (positionals.length !== 1) throw new Error("import takes one file: node src/cli.ts import <file> --shelf <shelf id>");
+  const { converter, compare } = values;
+  const isDryRun = values["dry-run"] ?? false;
+  const compared = compare?.split(",").map((id) => id.trim());
+  if (compared && !isDryRun) throw new Error("--compare works only in a dry run, so add --dry-run or leave --compare out.");
+  if (compared && converter !== undefined) {
+    throw new Error("--converter and --compare do not go together, because --compare names the converters itself.");
+  }
+  if (compared && compared.length > 2) {
+    throw new Error("--compare takes two converters at most, for example --compare liteparse,pdf-inspector.");
+  }
+  const converters = compared ?? (converter === undefined ? undefined : [converter]);
+  // Asked before a job is made. Whether this converter reads the file is known only after the detect stage.
+  const unknown = converters?.find((id) => !converterById(id));
+  if (unknown !== undefined) {
+    throw new Error(`there is no converter "${unknown}". See them with: node src/cli.ts converters`);
+  }
   const { shelf: shelfId } = values;
   if (!shelfId) throw new Error("import needs a shelf: add --shelf <shelf id>");
   // A new shelf gets a search tool named after its id, so the id has the same rule as a slug.
@@ -231,11 +291,28 @@ function readImportArgs(args: string[]): { source: Source; hasTitle: boolean; fi
   assertJobSlug(slug);
   const title = values.title ?? titleOf(slug);
   const source: Source = { slug, shelfId, title, shortTitle: title, kind: "book", localOnly: false, licenceNote: null };
-  return { source, hasTitle: values.title !== undefined, file, isDryRun: values["dry-run"] ?? false };
+  const allowDuplicate = values["allow-duplicate"] ?? false;
+  return { source, hasTitle: values.title !== undefined, file, isDryRun, converters, allowDuplicate };
+}
+
+// Read as a stream, because the size of the file is checked only when the job runs.
+async function sha256Of(file: string): Promise<string> {
+  const hash = createHash("sha256");
+  for await (const part of createReadStream(file)) hash.update(part as Buffer);
+  return hash.digest("hex");
+}
+
+// A file that the library holds already stops before a job is made, so that nothing is converted twice by
+// mistake.
+async function refuseKnownFile(file: string): Promise<void> {
+  const [found] = findDuplicates(knownInLibrary(), { fileSha256: await sha256Of(file) });
+  if (found) {
+    throw new Error(`this file is already in the library as "${found.slug}". To import it again, add --allow-duplicate.`);
+  }
 }
 
 // Makes the job row of an import and gives its id.
-function createImportJob(wanted: Source, hasTitle: boolean, file: string): string {
+function createImportJob({ source: wanted, hasTitle, file, converters, allowDuplicate }: ImportArgs): string {
   const catalog = liveCatalog();
   const known = catalog.sources.find((source) => source.slug === wanted.slug);
   if (known && known.shelfId !== wanted.shelfId) {
@@ -266,23 +343,26 @@ function createImportJob(wanted: Source, hasTitle: boolean, file: string): strin
     if (other) {
       throw new Error(`job ${other.id} already imports "${slug}" and is ${other.state}. Deal with that job first, or pick another --slug.`);
     }
-    return createJob(db, { source, shelf, originName: basename(file), inputPath: file }).id;
+    const settings = { ...(converters && { converter: converters[0]! }), ...(allowDuplicate && { allowDuplicate }) };
+    return createJob(db, { source, shelf, originName: basename(file), inputPath: file, settings }).id;
   } finally {
     db.close();
   }
 }
 
 async function importCommand(args: string[]): Promise<void> {
-  const { source, hasTitle, file, isDryRun } = readImportArgs(args);
-  if (isDryRun) {
-    // A dry run keeps nothing, so the live index is not even asked whether the shelf is new.
-    const { type, report } = await dryRun({ source, shelf: null, originName: basename(file), inputPath: file });
-    log(`type: ${type}`);
-    return printReport(report);
+  const wanted = readImportArgs(args);
+  const { source, file, converters } = wanted;
+  if (wanted.isDryRun) {
+    // A dry run keeps nothing, so the live index is not asked whether the shelf is new.
+    const result = await dryRun({ source, shelf: null, originName: basename(file), inputPath: file, converters });
+    return formatDryRun(result, source.slug).forEach(log);
   }
   // Asked now, and not after minutes of embedding.
   assertIndexReady();
-  const id = createImportJob(source, hasTitle, file);
+  fillTextHashes(log);
+  if (!wanted.allowDuplicate) await refuseKnownFile(file);
+  const id = createImportJob(wanted);
   log(`job ${id}`);
   await followWorker(id, qualityFile(jobDir(id), source.slug));
 }
@@ -376,6 +456,8 @@ async function main([command, ...args]: string[]): Promise<void> {
       checkSourceLines();
     } else if (command === "import") {
       await importCommand(args);
+    } else if (command === "converters" && args.length === 0) {
+      await convertersCommand();
     } else if (command === "jobs" && args.length === 0) {
       jobsCommand();
     } else if (command === "jobs" && args[0] === "resume" && args.length === 2) {

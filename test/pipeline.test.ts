@@ -35,7 +35,8 @@ const MARKDOWN = `${[
   "Coil the hawser sunwise and hang it dry. ".repeat(120).trim(),
 ].join("\n\n")}\n`;
 
-const UNREADABLE = "this file cannot be read: a source is an EPUB, a Markdown text or an SRT text";
+const UNREADABLE =
+  "this file cannot be read: a source is an EPUB, a PDF, a Word document (DOCX), a web page (HTML), a Markdown text, or SRT or VTT subtitles";
 const ALL_STAGES = [
   "start detect",
   "done detect",
@@ -59,8 +60,9 @@ function drop(name: string, data: string | Buffer): string {
   return join(folder, name);
 }
 
-function newJob(slug: string, inputPath: string) {
+function newJob(slug: string, inputPath: string, converter?: string) {
   return createJob(db, {
+    settings: converter === undefined ? {} : { converter },
     source: {
       slug,
       shelfId: "product",
@@ -79,6 +81,11 @@ function newJob(slug: string, inputPath: string) {
 const filesOf = (id: string) => readdirSync(jobDir(id)).sort();
 const readJobFile = (id: string, name: string) => readFileSync(join(jobDir(id), name));
 const jsonOf = (id: string, name: string) => JSON.parse(readJobFile(id, name).toString("utf8"));
+// Which converter made the Markdown of a job. The rest of convert.json has its tests in convert-stage.test.ts.
+const madeBy = (id: string) => {
+  const { converter, converterVersion } = jsonOf(id, "convert.json");
+  return { converter, converterVersion };
+};
 const sha256 = (data: string | Buffer) => createHash("sha256").update(data).digest("hex");
 
 const eventsOf = (id: string) =>
@@ -163,7 +170,7 @@ test("a Markdown file runs to review in its job folder and touches nothing else"
     originSha256: hash,
     settings: {},
   });
-  assert.deepEqual(jsonOf(job.id, "convert.json"), { converter: "markdown", converterVersion: null });
+  assert.deepEqual(madeBy(job.id), { converter: "markdown", converterVersion: null });
   assert.equal(readJobFile(job.id, "original.md").toString("utf8"), MARKDOWN);
   assert.equal(readJobFile(job.id, "harbour-log.md").toString("utf8"), MARKDOWN);
 
@@ -202,7 +209,7 @@ test("an SRT text is found by its first cue and becomes Markdown with timestamps
   const run = await runJobProcess(library.dir, job.id);
   assert.deepEqual(run.result, { state: "review" }, run.stderr);
   assert.equal(jsonOf(job.id, "detect.json").type, "srt");
-  assert.deepEqual(jsonOf(job.id, "convert.json"), { converter: "srt", converterVersion: null });
+  assert.deepEqual(madeBy(job.id), { converter: "srt", converterVersion: null });
   const markdown = readJobFile(job.id, "harbour-talk.md").toString("utf8");
   assert.equal(markdown, srtToMarkdown(srt, "Harbour Log"));
   assert.match(markdown, /<!-- t=00:00:09 -->\nThe ferry leaves at ten\./);
@@ -215,7 +222,7 @@ test(
   { skip: hasPandoc ? false : "pandoc is not installed" },
   async (t) => {
     const epub = makeEpub();
-    const job = newJob("harbour-book", drop("book.bin", epub));
+    const job = newJob("harbour-book", drop("book.bin", epub), "pandoc");
     const run = await runJobProcess(library.dir, job.id);
     assert.deepEqual(run.result, { state: "review" }, run.stderr);
     assert.deepEqual(filesOf(job.id), [
@@ -249,16 +256,24 @@ test(
   },
 );
 
-test("an EPUB on a machine without pandoc fails with one plain line", async () => {
+// A search path with no program in it, so that nothing that the machine has installed is found.
+function noPrograms(): Record<string, string> {
   const empty = join(library.dir, "no-programs");
-  mkdirSync(empty);
+  mkdirSync(empty, { recursive: true });
+  return { PATH: empty };
+}
+
+test("an EPUB on a machine without pandoc runs with the built-in converter", async () => {
   const job = newJob("no-pandoc", drop("no-pandoc.epub", makeEpub()));
-  const run = await runJobProcess(library.dir, job.id, { PATH: empty });
-  assert.deepEqual(
-    run.result,
-    { state: "failed", error: "pandoc is not installed, and it is needed to read an EPUB. Install it, then run this job again." },
-    run.stderr,
-  );
+  const run = await runJobProcess(library.dir, job.id, noPrograms());
+  assert.deepEqual(run.result, { state: "review" }, run.stderr);
+  assert.equal(jsonOf(job.id, "convert.json").converter, "epub");
+});
+
+test("an EPUB that asks for pandoc on a machine without it fails with one plain line", async () => {
+  const job = newJob("wants-pandoc", drop("wants-pandoc.epub", makeEpub()), "pandoc");
+  const run = await runJobProcess(library.dir, job.id, noPrograms());
+  assert.deepEqual(run.result, { state: "failed", error: "Pandoc is not installed" }, run.stderr);
 });
 
 test("a file that cannot be read fails with one plain line and can be claimed again", async () => {
@@ -353,7 +368,8 @@ test("a cancel or an abort ends the run, and a stage that stopped for it did not
   const input = drop("stopped.md", MARKDOWN);
   for (const [option, state, after] of [
     ["cancel-at:convert", "canceled", 4],
-    ["abort-at:convert", "interrupted", 4],
+    // A converter looks at the signal before it reads, so the convert stage starts and does not end.
+    ["abort-at:convert", "interrupted", 3],
     ["cancel-at:chunk", "canceled", 6],
     // The embed stage looks at the signal, so it starts and does not end.
     ["abort-at:embed", "interrupted", 7],
@@ -366,7 +382,7 @@ test("a cancel or an abort ends the run, and a stage that stopped for it did not
     assert.equal(getJob(db, job.id)!.error, null);
     assert.deepEqual(run.stages, ALL_STAGES.slice(0, after));
     // The files of the finished stages stay.
-    assert.ok(filesOf(job.id).includes("harbour-log.md"));
+    assert.equal(filesOf(job.id).includes("harbour-log.md"), after >= 4);
     assert.equal(filesOf(job.id).includes("harbour-log.jsonl"), after >= 6);
 
     const again = await runJobProcess(library.dir, job.id);

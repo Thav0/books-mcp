@@ -15,15 +15,22 @@
   "devDependencies": {
     "@types/adm-zip": "^0.5.8",
     "@types/node": "^26.5.1",
+    "@types/turndown": "5.0.6",
     "typescript": "^7.0.2"
   },
   "dependencies": {
+    "@firecrawl/pdf-inspector": "1.27.2",
     "@huggingface/transformers": "^4.2.0",
     "@langchain/core": "^1.2.11",
     "@langchain/textsplitters": "^1.0.1",
+    "@llamaindex/liteparse": "2.26.0",
     "@modelcontextprotocol/server": "^2.0.0",
     "adm-zip": "^0.6.1",
+    "defuddle": "0.19.13",
+    "linkedom": "0.18.15",
+    "mammoth": "1.13.1",
     "sqlite-vec": "^0.1.9",
+    "turndown": "7.2.5",
     "zod": "^4.6.5"
   }
 }

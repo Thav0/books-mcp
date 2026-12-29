@@ -3,7 +3,7 @@ import type { Shelf, Source } from "../catalog.ts";
 
 export type StageName = "detect" | "convert" | "chunk" | "embed" | "index" | "guard";
 export type Progress = { stage: StageName; done: number; total: number | null; unit: string; message?: string };
-export type JobSettings = Record<string, never>; // no setting exists yet
+export type JobSettings = { converter?: string; allowDuplicate?: boolean }; // nothing reads allowDuplicate yet
 export type JobState = "queued" | "running" | "interrupted" | "review" | "done" | "failed" | "canceled" | "discarded";
 
 export type SourceFile = {

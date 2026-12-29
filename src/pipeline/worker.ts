@@ -82,7 +82,7 @@ async function runClaimed(db: Db, jobId: string): Promise<number> {
     setInterval(() => progress.repeat(), 50),
   ];
   try {
-    const { state, error } = await runJob(db, jobId, {
+    const { state, error, lastLines = [] } = await runJob(db, jobId, {
       signal: abort.signal,
       report: (report) => progress.report(report),
       onStage(stage, status) {
@@ -92,6 +92,7 @@ async function runClaimed(db: Db, jobId: string): Promise<number> {
       },
     });
     if (error !== undefined) say({ type: "error", message: error });
+    for (const line of lastLines) say({ type: "log", message: `  ${line}` });
     say({ type: "done", state });
     return state === "review" ? 0 : 1;
   } finally {

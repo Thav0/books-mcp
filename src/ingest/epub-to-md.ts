@@ -49,12 +49,14 @@ function cleanMarkdown(markdown: string): string {
 }
 
 // The rewritten copy that pandoc reads goes into workDir, and onRewrite is called for each html file
-// whose headings changed.
+// whose headings changed. The command is the program and its first arguments, for a pandoc that is not
+// on the search path.
 export async function epubToMarkdown(
   inputPath: string,
   workDir: string,
   onRewrite?: () => void,
   signal?: AbortSignal,
+  command: string[] = ["pandoc"],
 ): Promise<string> {
   const fixedEpubPath = resolve(workDir, `${basename(inputPath, ".epub")}.fixed.epub`);
 
@@ -70,7 +72,7 @@ export async function epubToMarkdown(
   await mkdir(workDir, { recursive: true });
   zip.writeZip(fixedEpubPath);
 
-  const { stdout } = await run("pandoc", [fixedEpubPath, "-t", "gfm-raw_html", "--wrap=none"], {
+  const { stdout } = await run(command[0]!, [...command.slice(1), fixedEpubPath, "-t", "gfm-raw_html", "--wrap=none"], {
     maxBuffer: 64 * 1024 * 1024,
     // An aborted signal stops pandoc, and the call throws.
     signal,

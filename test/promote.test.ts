@@ -425,13 +425,14 @@ test("an import of a live slug keeps what its catalog row says, and only --title
   command(library, "promote", importToReview(library, "inspired", SHORT_NOTES), ...ACCEPT);
   assert.deepEqual(kept(), before);
 
-  const renamed = importToReview(library, "inspired", SHORT_NOTES, "product", "--title", "Second Almanac");
+  // The same file under the same slug, so the import has to be told that this is wanted.
+  const renamed = importToReview(library, "inspired", SHORT_NOTES, "product", "--title", "Second Almanac", "--allow-duplicate");
   command(library, "promote", renamed, ...ACCEPT);
   assert.deepEqual(kept(), ["Second Almanac", "Second Almanac", ...before.slice(2)]);
 
   const jobs = () => withJobs(library, (db) => listJobs(db).length);
   const count = jobs();
-  const result = cli(library, "import", dropped(library, "inspired", SHORT_NOTES), "--shelf", "ai");
+  const result = cli(library, "import", dropped(library, "inspired", SHORT_NOTES), "--shelf", "ai", "--allow-duplicate");
   assert.equal(result.status, 1, result.stdout);
   assert.match(result.stderr, /^"inspired" is on the shelf "product" in the library\. .*\n$/);
   assert.equal(jobs(), count);
