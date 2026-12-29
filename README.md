@@ -150,6 +150,38 @@ The last stage of a job is the guard. It loads the new source into a copy of the
 
 The scripts in `src/ingest/` still serve the sources that were made before the jobs. `embed` stops for a slug that has no row in `sources`, and for a source that an import job made.
 
+## Run the local app
+
+`node src/cli.ts app` (or `pnpm app`) starts one small local server. It is the base of a screen for the library. The screen itself is not built yet, so for now the server answers with its API and with a plain page that says so.
+
+```bash
+node src/cli.ts app                # starts on port 4319 and opens the link in the browser
+node src/cli.ts app --port 5000    # another port
+node src/cli.ts app --no-open      # prints the link and opens nothing
+```
+
+The start prints one line with the link, `books-mcp app: http://127.0.0.1:4319/#token=...`. The token is new at each start. It stands after the `#`, a part of an address that a browser never sends to a server, and the page sends it in the `Authorization` header of each call. A call with the token of an earlier start gets an answer that says to open the new link. If the port is taken, the start says so and ends.
+
+The server listens only on `127.0.0.1`, so no other machine reaches it. It still checks every request, because a web page that you visit can ask your browser to call a local address:
+
+- A request whose `Host` is not the address of the app gets 403. This holds for the pages too.
+- A request to `/api` that comes from another origin gets 403, and no answer carries a header that would open the API to another site.
+- A request to `/api` without the token in its header gets 403. A token in the address or in a cookie does not count.
+- Every page carries a content security policy that allows scripts, styles, fonts and calls only from the app itself.
+
+`GET /api/routes` lists every route. In short, the API offers:
+
+- The library: the shelves, the sources, the headings and the chunks of a source, and a search that gives what a tool call gives.
+- Uploads: a file goes to disk as a stream, is checked by the intake rules, and can be tried in a dry run with one or two converters.
+- Jobs: start an import, follow its stages and its progress on the event stream (`GET /api/events`), cancel, resume, promote and discard. Jobs run one after the other.
+- Quality: the stored eval runs and a new run, the golden questions and the proposed ones, the guard queries, the snapshots and the experiments.
+- Connect: the tools and the instructions that a client program is told, a text to paste for each client program, a test of the connection, and the log of the calls.
+- Operations: the activity list, the backups with restore, and the settings.
+
+The server writes no file of another program, and it does not remove or move a source, edit a shelf, or run an experiment. Those stay with the command line.
+
+The server process starts small, at about 125 MB, and answers its first request in well under a second, because it loads no embedding model at its start. An import runs in a worker process that gives its memory back when it ends, and a dry run and the first look at a dropped file run in a process of their own. A search is the exception: the first one loads the model into the server process, which then holds 500 to 750 MB until it stops.
+
 ## Use it from Claude Code
 
 ```bash
@@ -233,8 +265,11 @@ src/db.ts               the index file: schema, write lock, copy and replace
 src/catalog.ts          the shelves and the sources, read from the index
 src/search.ts           vector, full-text and hybrid search, shared by the server and the terminal
 src/server.ts           the entry of the MCP server, and src/mcp.ts its tools, one per shelf
-src/cli.ts              migrate, backup, restore, the import jobs with promote and discard, eval, guard, experiment
+src/cli.ts              migrate, backup, restore, the import jobs with promote and discard, eval, guard, experiment, app
 src/pipeline/           the stages of an import job, the guard as its last stage, promote and discard
+src/convert/            one converter for each file type, and the outside programs that can stand in for one
+src/guard/              the intake rules for a new file, the cleaning of its text, and the duplicate checks
+src/app/                the local server of the app: its checks, its routes, the event stream and the contract types
 src/quality/            the eval and its stored runs, the guard rules, snapshots, golden questions, experiments
 src/query.ts            search from the terminal
 src/eval.ts             recall check against the golden questions
