@@ -73,10 +73,20 @@ export async function startApp(
   });
   const [, origin, port, token] = address as unknown as [string, string, string, string];
 
-  const api = (path: string, init: RequestInit = {}) => {
+  const api = async (path: string, init: RequestInit = {}) => {
     const headers = new Headers(init.headers);
     headers.set("authorization", `Bearer ${token}`);
-    return fetch(`${origin}${path}`, { ...init, headers });
+    const request = () => fetch(`${origin}${path}`, { ...init, headers });
+    try {
+      return await request();
+    } catch (error) {
+      // The server closes a connection that was idle for 5 seconds. A test that runs a command for longer
+      // than that between two requests can get the closed one back on Windows. A request with no body did
+      // not reach the server then, so it is sent once more.
+      const reset = ((error as Error).cause as { code?: string } | undefined)?.code === "ECONNRESET";
+      if (!reset || init.body != null) throw error;
+      return request();
+    }
   };
   return {
     origin,
