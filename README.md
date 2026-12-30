@@ -4,6 +4,10 @@ A local search index for knowledge you own, served to AI tools through MCP.
 
 Put in books, courses, talks or notes, and the pipeline builds a search index from them on your machine. Claude Code, or any other MCP client, can then ask "how does Shape Up define appetite?" and get back the passages that answer it, with the source and the chapter path. Your files are never uploaded.
 
+![The library page of the local app: a place to drop a file, the shelves, and each source with its chunks and its health](docs/images/library.webp)
+
+The local app shows what is in the library, imports a file that you drop on it, and checks each import before your AI tools see it. The pictures on this page show an invented library.
+
 It started as a tool for product engineering books. Today it works for any text that is useful to you: if you can turn it into Markdown with headings, it can go in.
 
 ## Why use it
@@ -29,9 +33,14 @@ The technical routes are in "Let other tools use the knowledge" below.
 
 ## How it works
 
+```mermaid
+flowchart LR
+    file["Your file"] -- convert --> md["Markdown with headings"] -- chunk --> chunks["Chunks"] -- embed --> index[("SQLite index")]
+    tool["Your AI tool"] -- question --> server["MCP server"] -- search --> index
+    index -. "passages with sources" .-> tool
 ```
-pdf / epub / srt / any text  ->  markdown with headings  ->  chunks (jsonl)  ->  SQLite (vectors + full text)  ->  MCP server
-```
+
+A file (PDF, EPUB, subtitles or any text) becomes Markdown with headings, then chunks, then rows in one SQLite file that holds vectors and full text. The MCP server searches that file for your AI tool.
 
 1. **Parse.** Each source becomes one Markdown file with real `#` headings. Marker reads PDF, pandoc reads EPUB and many other formats, and a small script reads Whisper subtitles.
 2. **Chunk.** The Markdown is cut at headings, never at a fixed size, so every chunk carries its chapter path.
@@ -177,6 +186,22 @@ The screen has eight pages:
 - **Activity**: what happened in the library, by day.
 - **Settings**: the library folder, how passages are wrapped and the limits for a file, the performance numbers, the converters and whether each is installed, the model, the backups with restore, and the privacy switches.
 
+An import shows each stage while it runs, with the count of chunks and the time left. You can close the window, and the import keeps running.
+
+![An import that is embedding: three stages are done, and a bar shows how many chunks have a vector](docs/images/import-progress.webp)
+
+A finished import waits in review, and your AI tools do not see it yet. The page shows what the guard found, and you choose Promote or Discard.
+
+![An import that waits in review: the guard found 0 blocks and 0 warnings, and the Promote and Discard buttons are below](docs/images/import-review.webp)
+
+The Search page shows the passages for a question, marks the words of the question, and gives each passage its rank by meaning and by words.
+
+![A search for "How long should a user interview be?" with three passages and their ranks](docs/images/search.webp)
+
+The Connect page tests the connection: it starts the search server as an AI tool would, lists its tools and runs one search.
+
+![The connection test with three steps that passed](docs/images/connect.webp)
+
 A file dropped anywhere in the window opens the import page with it. The import flow works with the keyboard alone, every page has a light and a dark look, and the "Learn" switch shows or hides the short explanations. Every status is an icon and a word, never a color alone. A page that waits says so, and a page whose request failed says what failed and offers to try again.
 
 The page keeps the token only in the tab, and removes it from the address at once. A tab left from an earlier start shows a plain page that says to open the new link, and the new link pasted into that tab brings the app back.
@@ -301,7 +326,7 @@ src/snapshot.ts         save and compare ranked results before and after a chang
 eval/                   golden questions and guard queries
 examples/               the author's shelves as a file, used by migrate
 test/                   tests on a small invented library, run with pnpm test
-docs/                   the primer and ideas
+docs/                   the primer and ideas, and in docs/images the pictures of this page
 plans/                  the plan with every decision and why, plus research reports
 ```
 
