@@ -34,7 +34,7 @@ The technical routes are in "Let other tools use the knowledge" below.
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
     file["Your file"] -- convert --> md["Markdown with headings"] -- chunk --> chunks["Chunks"] -- embed --> db[("SQLite index")]
     tool["Your AI tool"] <-- "question, then passages" --> server["MCP server"] <-- search --> db
 ```
