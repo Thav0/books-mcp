@@ -55,7 +55,7 @@ The only rule is a Markdown file in `data/markdown/` with real headings. A file 
 
 ## Requirements
 
-- Node 24 or newer (TypeScript runs directly, there is no build step) and pnpm.
+- Node 24 or newer and pnpm. TypeScript runs directly, with no build step. Only the screen of the local app is built, by `pnpm ui`.
 - For PDF: [Marker](https://github.com/datalab-to/marker), installed with `uv tool install marker-pdf` (it needs Python 3.12, for example `uv --python 3.12`).
 - For EPUB and other formats: `pandoc` (`brew install pandoc`).
 - For audio: any Whisper that writes `.srt`. On Apple Silicon, `uv tool install mlx-whisper`.
@@ -152,13 +152,36 @@ The scripts in `src/ingest/` still serve the sources that were made before the j
 
 ## Run the local app
 
-`node src/cli.ts app` (or `pnpm app`) starts one small local server. It is the base of a screen for the library. The screen itself is not built yet, so for now the server answers with its API and with a plain page that says so.
+`pnpm app` builds the screen and starts one small local server that shows it in the browser.
 
 ```bash
-node src/cli.ts app                # starts on port 4319 and opens the link in the browser
+pnpm app                           # builds the screen, starts on port 4319 and opens the link in the browser
+pnpm ui                            # builds the screen only, into ui/site
+node src/cli.ts app                # starts with the screen that is already built
 node src/cli.ts app --port 5000    # another port
 node src/cli.ts app --no-open      # prints the link and opens nothing
 ```
+
+The screen is a React app in `ui/`. Its built files are not kept in git, so build it once after `pnpm install` and again after an update. Without the built files the server still answers with its API, and with a plain page that says the screen is not built.
+
+### The screen
+
+The screen has eight pages:
+
+- **Library**: the shelves and their sources with chunk counts and health, the last eval, and a place to drop a file.
+- **Imports**: drop or pick a file, read what the intake rules say about it, try a dry run, and start the import. The page of a job shows its stages, its progress and its log while it runs, and then what the guard found, with Promote and Discard. A block or a warning of the guard needs a note before the promote.
+- **Source**: one source with its overview, its headings, its chunks, its golden questions and its history. The chunk table draws only the rows in view, so a source of 10,000 chunks scrolls with no pause.
+- **Search**: a question against a shelf or one source, in hybrid, vector or text mode. Each passage shows its ranks and scores, and a side panel shows the time of each step and the exact text that an AI tool receives. A result can be saved as a golden question.
+- **Quality**: the eval scoreboard by shelf with its history and the baseline, the missed questions, the golden set with the proposed questions, the guard queries with the snapshots, and the experiments.
+- **Connect**: a text to paste for each client program, a test of the connection in three steps, the tools and the instructions that a client is told, and the recent calls.
+- **Activity**: what happened in the library, by day.
+- **Settings**: the library folder, how passages are wrapped and the limits for a file, the performance numbers, the converters and whether each is installed, the model, the backups with restore, and the privacy switches.
+
+A file dropped anywhere in the window opens the import page with it. The import flow works with the keyboard alone, every page has a light and a dark look, and the "Learn" switch shows or hides the short explanations. Every status is an icon and a word, never a color alone. A page that waits says so, and a page whose request failed says what failed and offers to try again.
+
+The page keeps the token only in the tab, and removes it from the address at once. A tab left from an earlier start shows a plain page that says to open the new link, and the new link pasted into that tab brings the app back.
+
+### The server
 
 The start prints one line with the link, `books-mcp app: http://127.0.0.1:4319/#token=...`. The token is new at each start. It stands after the `#`, a part of an address that a browser never sends to a server, and the page sends it in the `Authorization` header of each call. A call with the token of an earlier start gets an answer that says to open the new link. If the port is taken, the start says so and ends.
 
@@ -270,6 +293,7 @@ src/pipeline/           the stages of an import job, the guard as its last stage
 src/convert/            one converter for each file type, and the outside programs that can stand in for one
 src/guard/              the intake rules for a new file, the cleaning of its text, and the duplicate checks
 src/app/                the local server of the app: its checks, its routes, the event stream and the contract types
+ui/                     the screen of the app, a React app that pnpm ui builds into ui/site
 src/quality/            the eval and its stored runs, the guard rules, snapshots, golden questions, experiments
 src/query.ts            search from the terminal
 src/eval.ts             recall check against the golden questions
