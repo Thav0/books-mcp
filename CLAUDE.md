@@ -4,7 +4,7 @@ Instructions for Claude sessions in this repo. Read `plans/260915-2036-product-b
 
 ## What this is
 
-A local RAG pipeline over text the owner has the right to use (copyrighted books, a course, transcripts, notes), served to Claude Code and any other MCP client with one search tool per shelf. It started with product engineering books and now also serves a system design shelf and a course shelf. Node 24 + TypeScript, run directly with `node file.ts`, no build step. SQLite via `node:sqlite` with `sqlite-vec` and FTS5. Embeddings in-process with `@huggingface/transformers`. See `README.md` for the user-facing view and `docs/rag-primer.md` for the concepts.
+A local RAG pipeline over text the owner has the right to use (copyrighted books, a course, transcripts, notes), served to Claude Code and any other MCP client with one search tool per shelf. It started with product engineering books and now also serves a system design shelf and a course shelf. Node 24 + TypeScript, run directly with `node file.ts`, no build step, except the screen of the app in `ui/` (React, built by Vite with `pnpm ui`). SQLite via `node:sqlite` with `sqlite-vec` and FTS5. Embeddings in-process with `@huggingface/transformers`. See `README.md` for the user-facing view and `docs/rag-primer.md` for the concepts.
 
 ## Working style (the owner is learning RAG and backend, this matters more than speed)
 
@@ -45,6 +45,8 @@ node src/cli.ts eval [--pin]          # the eval with hit@1, MRR@5 and verdicts,
 node src/cli.ts questions             # golden questions: list, add, proposed, approve, reject
 node src/cli.ts guard replay <before> <after> --shelf <id>   # the guard rules on two saved snapshots
 node src/cli.ts experiment run merge-small-chunks   # a chunking change on a copy, then list, show, promote, discard
+pnpm ui                               # builds the screen of the app (ui/, React and Vite) into ui/site, which is not kept in git
+pnpm app                              # builds the screen, then starts the app
 node src/cli.ts app [--port <n>] [--no-open]   # the local server of the app on 127.0.0.1:4319, its start line holds the link with the token
 pnpm test:slow                        # by hand: the real model, a 200 MB upload and a large index
 node src/ingest/chunk.ts [slug]
