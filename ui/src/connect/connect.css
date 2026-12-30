@@ -1,0 +1,20 @@
+/* The Connect page. Each class starts with "connect-", and the classes of the kit are only used. */
+.connect-section { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.connect-heading { margin: 0; font-size: 16px; font-weight: 600; }
+.connect-test { margin: 0; padding: 0; list-style: none; }
+.connect-test li { display: grid; grid-template-columns: 160px 100px 80px minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.connect-test-ms { text-align: right; font-variant-numeric: tabular-nums; }
+.connect-test-detail { overflow-wrap: anywhere; }
+.connect-steps { margin: 0; padding-left: 20px; }
+.connect-tools { margin: 0; padding: 0; list-style: none; }
+.connect-tools li { padding: 10px 0; border-top: 1px solid var(--line); }
+.connect-tools li:first-child { padding-top: 0; border-top: 0; }
+.connect-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.connect-note { margin: 0; padding: 12px 16px; }
+.connect-confirm { margin: 0 16px 12px; }
+.connect-nowrap { white-space: nowrap; }
+.connect-query { min-width: 180px; overflow-wrap: anywhere; }
+@media (max-width: 899px) {
+  .connect-test li { grid-template-columns: minmax(0, 1fr) max-content max-content; }
+  .connect-test-detail { grid-column: 1 / -1; }
+}

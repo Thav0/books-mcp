@@ -1,0 +1,21 @@
+/* The Settings page. Each class starts with "settings-", and the classes of the kit are only used. */
+.settings-layout { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; align-items: start; }
+.settings-nav { display: flex; flex-direction: column; gap: 2px; }
+.settings-nav a { padding: 6px 10px; border-radius: var(--radius-s); color: var(--ink-2); text-decoration: none; }
+.settings-nav a:hover { background: var(--surface-2); color: var(--ink); }
+.settings-nav a[aria-current="page"] { background: var(--accent-wash); color: var(--accent); font-weight: 600; }
+.settings-content { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.settings-facts { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 8px 16px; margin: 0; }
+.settings-facts dt { color: var(--ink-2); }
+.settings-facts dd { margin: 0; overflow-wrap: anywhere; }
+.settings-switch { display: flex; flex-direction: column; gap: 4px; }
+.settings-note { margin: 0; padding: 12px 16px; }
+.settings-nowrap { white-space: nowrap; }
+.settings-state { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* At the origin of its box, so a hidden word at the far end of a wide table does not widen the page. */
+.settings-sr { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 899px) {
+  .settings-layout { grid-template-columns: minmax(0, 1fr); }
+  .settings-nav { flex-direction: row; flex-wrap: wrap; }
+  .settings-facts { grid-template-columns: minmax(0, 1fr); }
+}

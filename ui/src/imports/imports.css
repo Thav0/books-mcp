@@ -1,0 +1,14 @@
+.imports-wrap { overflow-wrap: anywhere; }
+.imports-head { gap: 8px 16px; }
+.imports-stages { list-style: none; margin: 0; padding: 0; }
+.imports-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.imports-note { display: flex; align-items: flex-start; gap: 8px; }
+.imports-note > :first-child { flex: 0 0 auto; }
+.imports-finding { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px solid var(--line); }
+.imports-fold > summary { padding: 12px 16px; font-weight: 600; }
+.imports-radios { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.imports-radios > legend { padding: 0; font-weight: 600; }
+.imports-check { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; cursor: pointer; }
+.imports-confirm { gap: 8px; }
+.imports-drop { align-self: stretch; }
+.imports-progress { display: flex; flex-direction: column; gap: 4px; min-width: 140px; }
