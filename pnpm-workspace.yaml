@@ -1,3 +1,5 @@
+packages:
+  - ui
 allowBuilds:
   onnxruntime-node: true
   protobufjs: true

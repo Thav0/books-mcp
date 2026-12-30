@@ -1,0 +1,12 @@
+/* The Activity page. Each class starts with "activity-", and the classes of the kit are only used. */
+.activity-list { margin: 0; padding: 0; list-style: none; }
+.activity-list li { display: grid; grid-template-columns: 80px 100px minmax(0, 1fr) max-content; gap: 4px 12px; align-items: start; padding: 10px 16px; border-top: 1px solid var(--line); }
+.activity-list li:first-child { border-top: 0; }
+.activity-time { font-variant-numeric: tabular-nums; }
+.activity-kind { display: inline-flex; align-items: center; gap: 4px; }
+.activity-kind svg { align-self: center; }
+.activity-what { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 899px) {
+  .activity-list li { grid-template-columns: 80px minmax(0, 1fr); }
+  .activity-what, .activity-list li > a { grid-column: 1 / -1; }
+}

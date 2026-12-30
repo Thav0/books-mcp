@@ -8,8 +8,9 @@
     "node": ">=24"
   },
   "scripts": {
-    "app": "node src/cli.ts app",
-    "typecheck": "tsc",
+    "ui": "pnpm --dir ui build",
+    "app": "pnpm ui && node src/cli.ts app",
+    "typecheck": "tsc && tsc -p ui",
     "test": "node --import ./test/setup.ts --test \"test/*.test.ts\"",
     "test:slow": "node --import ./test/setup.ts --test \"test/slow/*.test.ts\""
   },
