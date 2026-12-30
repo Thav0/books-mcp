@@ -1,0 +1,11 @@
+/* What the shell needs beyond the shared kit. Every class of this file starts with "shell-". */
+.shell-skip { position: fixed; top: 8px; left: 8px; z-index: 100; padding: 6px 12px; border-radius: var(--radius-s); background: var(--accent); color: var(--accent-ink); font-weight: 600; transform: translateY(-200%); }
+.shell-skip:focus { transform: none; }
+.shell-hidden-words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.shell-dot { display: inline-block; }
+.shell-foot-text { min-width: 0; overflow-wrap: anywhere; }
+.shell-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; margin-left: auto; }
+.shell-chip-title { max-width: 32ch; }
+.shell-content { flex: 1 0 auto; }
+.shell-content:focus, .shell-content:focus-visible { outline: none; }
+.shell-lock { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; }

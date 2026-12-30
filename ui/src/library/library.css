@@ -1,0 +1,17 @@
+/* The library page. Each class starts with "library-", and the classes of the kit are only used. */
+.library-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.library-filter { width: min(100%, 360px); }
+.library-description { margin: 0; padding: 12px 16px; }
+.library-name { min-width: 200px; }
+.library-name a { overflow-wrap: anywhere; }
+.library-nowrap { white-space: nowrap; }
+.library-kind { display: inline-flex; align-items: center; gap: 4px; }
+/* At the origin of its box, so a hidden word at the far end of a wide table does not widen the page. */
+.library-sr { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.library-steps { align-self: stretch; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 8px 0 0; padding: 0; list-style: none; text-align: left; }
+.library-steps li { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.library-step-number { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 999px; background: var(--accent-wash); color: var(--accent); font-weight: 600; font-size: 12.5px; }
+.library-step-words { display: flex; flex-direction: column; min-width: 0; }
+@media (max-width: 899px) {
+  .library-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
