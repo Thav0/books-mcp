@@ -35,9 +35,8 @@ The technical routes are in "Let other tools use the knowledge" below.
 
 ```mermaid
 flowchart LR
-    file["Your file"] -- convert --> md["Markdown with headings"] -- chunk --> chunks["Chunks"] -- embed --> index[("SQLite index")]
-    tool["Your AI tool"] -- question --> server["MCP server"] -- search --> index
-    index -. "passages with sources" .-> tool
+    file["Your file"] -- convert --> md["Markdown with headings"] -- chunk --> chunks["Chunks"] -- embed --> db[("SQLite index")]
+    tool["Your AI tool"] <-- "question, then passages" --> server["MCP server"] <-- search --> db
 ```
 
 A file (PDF, EPUB, subtitles or any text) becomes Markdown with headings, then chunks, then rows in one SQLite file that holds vectors and full text. The MCP server searches that file for your AI tool.
